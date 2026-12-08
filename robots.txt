@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://merca1st.github.io/ezfix-website/sitemap.xml

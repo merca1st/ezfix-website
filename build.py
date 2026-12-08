@@ -1,0 +1,1381 @@
+#!/usr/bin/env python3
+"""Static site generator for the EZ FIX Appliance Repair website mockup.
+
+Run:  python3 build.py
+Output: index.html, services/, brands/, areas/, combo pages at the repo root,
+sitemap.xml and robots.txt. Everything is plain HTML/CSS/JS — no runtime deps.
+"""
+
+import html
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SITE_URL = "https://merca1st.github.io/ezfix-website"
+TODAY = date.today().isoformat()
+
+E = lambda s: html.escape(str(s), quote=True)
+
+BUSINESS = {
+    "name": "EZ FIX Appliance Repair",
+    "legal": "EZ FIX LLC",
+    "phone_display": "(404) 918-7021",
+    "phone_href": "+14049187021",
+    "email": "ezfixpro@gmail.com",
+    "city": "Dacula",
+    "state": "GA",
+    "zip": "30019",
+    "hours": "Mon–Sat, 8am–7pm",
+    "radius": 25,
+    "fee": 89,
+    "warranty": "90-day",
+}
+
+SERVICES = [
+    {
+        "slug": "refrigerator",
+        "name": "Refrigerator",
+        "lower": "refrigerator",
+        "blurb": "Sealed system, ice makers, defrost and control boards.",
+        "intro": "A refrigerator that's warm by morning is an emergency — food, medication, a household on hold. We repair sealed systems, ice makers, defrost heaters, thermistors and control boards on French-door, side-by-side, top-freezer and built-in units. The technician tests pressures and temperatures on site instead of guessing from an error code.",
+        "symptoms": [
+            "Not cooling — fridge warm, freezer still cold",
+            "Freezer works, refrigerator section doesn't",
+            "Water leaking under the unit or inside",
+            "Ice maker not producing, leaking or freezing over",
+            "Compressor clicking or short-cycling",
+            "Loud buzzing, rattling or fan noise",
+            "Frost buildup in the freezer",
+            "Door not sealing or gasket torn",
+            "Temperature swings and spoiled food",
+            "Water dispenser not working",
+        ],
+    },
+    {
+        "slug": "washer",
+        "name": "Washer",
+        "lower": "washer",
+        "blurb": "Drain pumps, lid locks, actuators and control boards.",
+        "intro": "Washers fail in a handful of predictable places: the drain pump, the lid or door lock, the shift actuator on Whirlpool's Cabrio line, the inlet valve or the control board. We run the machine through a full cycle and repair the part that actually failed — front-load, top-load and high-efficiency models.",
+        "symptoms": [
+            "Standing water — washer won't drain",
+            "Drum won't spin or clothes come out soaked",
+            "Leaking from the bottom or door",
+            "OE, UE, F21 or other error codes",
+            "Drum not turning at all",
+            "Loud banging or walking during spin",
+            "Lid or door lock stuck",
+            "Detergent or fabric softener not dispensing",
+            "Washer won't start or stops mid-cycle",
+            "Musty smell and residue in the drum",
+        ],
+    },
+    {
+        "slug": "dryer",
+        "name": "Dryer",
+        "lower": "dryer",
+        "blurb": "Heating elements, thermal fuses, igniters and venting.",
+        "intro": "A dryer that turns but doesn't heat is usually a thermal fuse, heating element, igniter or gas valve coil. A dryer that squeals is usually a drum roller or belt. We check the venting too, because a restricted vent overheats the machine and is a real fire risk.",
+        "symptoms": [
+            "Turns but clothes stay cold — no heat",
+            "Takes two or three cycles to dry",
+            "Drum turns but there's no air movement",
+            "Loud squealing or grinding",
+            "Won't start or shuts off mid-cycle",
+            "Overheating or clothes too hot",
+            "Gas smell — stop using it and call",
+            "Door won't stay closed or latch",
+            "Timer or control board dead",
+            "Vent clogged, long dry times",
+        ],
+    },
+    {
+        "slug": "oven-stove",
+        "name": "Oven & Stove",
+        "lower": "oven",
+        "blurb": "Igniters, elements, thermostats and control boards.",
+        "intro": "Oven and range failures are usually the igniter, the bake or broil element, the thermostat, the control board or a burner valve. We work on gas and electric ranges, wall ovens and cooktops — including the built-in and pro-style lines many shops decline.",
+        "symptoms": [
+            "Oven won't heat or heats unevenly",
+            "Burner won't light (gas) or heat (electric)",
+            "Igniter clicking constantly",
+            "Temperature off by 25°F or more",
+            "Oven door won't close or lock",
+            "Control board or display dead",
+            "Convection fan noisy or not running",
+            "Self-clean cycle stuck or error",
+            "Cooktop element or induction zone dead",
+            "Broiler not working",
+        ],
+    },
+    {
+        "slug": "dishwasher",
+        "name": "Dishwasher",
+        "lower": "dishwasher",
+        "blurb": "Drain paths, circulation pumps, diverters and modules.",
+        "intro": "Most dishwasher calls come down to a clogged drain path, a failed circulation pump, a stuck diverter or a control module. We clear the drain, test the pump and repair the leak at the door or tub — Bosch E15 and E24 codes included.",
+        "symptoms": [
+            "Standing water — won't drain",
+            "Dishes come out dirty or gritty",
+            "Not filling with water",
+            "Leaking at the door or under the unit",
+            "E15 or E24 error code",
+            "Won't start or stuck mid-cycle",
+            "No heat — dishes stay wet",
+            "Door spring or latch broken",
+            "Loud grinding or humming",
+            "Detergent door not opening",
+        ],
+    },
+]
+
+BRANDS = [
+    {
+        "slug": "samsung",
+        "name": "Samsung",
+        "tagline": "French-door refrigerators, laundry pairs and ranges — control boards and ice makers included.",
+        "intro": "Samsung's French-door refrigerators are some of the most common machines in Gwinnett kitchens — and the ice maker is usually the first thing to fail. We repair Samsung refrigerators, washers, dryers, ranges and dishwashers, including the sensors and control boards behind the error codes.",
+        "issues": [
+            "Ice maker freezing over or not producing",
+            "Refrigerator not cooling, freezer still fine",
+            "Water leaking from the dispenser or defrost drain",
+            "Washer not draining or spinning (UE, 4E, 5E)",
+            "Dryer not heating or taking two cycles",
+            "Range oven not heating, burner clicking",
+        ],
+    },
+    {
+        "slug": "lg",
+        "name": "LG",
+        "tagline": "Linear compressors, inverter boards, and the laundry codes that go with them.",
+        "intro": "LG's linear compressor and inverter boards are behind a large share of the refrigerator calls we run. We diagnose LG refrigerators, laundry pairs, ranges and dishwashers — and we tell you when a compressor job is worth doing versus replacing the unit.",
+        "issues": [
+            "Linear compressor failure / not cooling",
+            "OE or UE error on the washer",
+            "Dryer not heating or taking two cycles",
+            "Ice maker and dispenser faults",
+            "Range burner or oven element failure",
+            "Dishwasher not draining",
+        ],
+    },
+    {
+        "slug": "whirlpool",
+        "name": "Whirlpool",
+        "tagline": "Cabrio washers, top-freezer fridges, and the parts we keep on the van.",
+        "intro": "Whirlpool builds some of the most repairable machines on the market, which is good news when something fails. We keep common Whirlpool parts on the van: drain pumps, lid locks, shift actuators, heating elements and control boards.",
+        "issues": [
+            "Cabrio / top-load washer not spinning or shifting",
+            "Lid lock failure and F-code errors",
+            "Dryer heating element or thermal fuse",
+            "Refrigerator evaporator fan or defrost failure",
+            "Dishwasher pump and float switch",
+            "Range igniter and oven thermostat",
+        ],
+    },
+    {
+        "slug": "ge",
+        "name": "GE",
+        "tagline": "GE and GE Profile — control boards, igniters, fans and door switches.",
+        "intro": "GE and GE Profile appliances are everywhere in this part of Georgia. The failures we see most are control boards, igniters, door switches and evaporator fans — parts we can usually get the same week.",
+        "issues": [
+            "Refrigerator not cooling or fan noise",
+            "Ice maker not filling",
+            "Oven not heating, F-code on the display",
+            "Cooktop burner or element dead",
+            "Dishwasher not draining",
+            "Washer lid lock or drain pump",
+        ],
+    },
+    {
+        "slug": "kitchenaid",
+        "name": "KitchenAid",
+        "tagline": "Dishwashers, ranges and refrigerators — pumps, latches and boards.",
+        "intro": "KitchenAid dishwashers and ranges are built well, but pumps, latches and control boards still wear out. We service the full KitchenAid line and use OEM parts where they matter.",
+        "issues": [
+            "Dishwasher not draining / standing water",
+            "Door latch or spring failure",
+            "Range oven not heating",
+            "Burner igniter clicking",
+            "Refrigerator ice maker or defrost",
+            "Dishwasher control board failure",
+        ],
+    },
+    {
+        "slug": "sub-zero",
+        "name": "Sub-Zero",
+        "tagline": "Built-in refrigeration and wine storage — sealed system work done properly.",
+        "intro": "Sub-Zero built-ins are a different class of repair: sealed systems, dual compressors, and panels that don't come off like a standard fridge. We handle diagnostics and sealed-system work on Sub-Zero refrigerators and wine storage — and we're honest when a job needs factory parts and a longer lead time.",
+        "issues": [
+            "Not cooling / one compartment warm",
+            "Compressor or sealed-system fault",
+            "Defrost and evaporator icing",
+            "Ice maker failure",
+            "Condenser and fan service",
+            "Control board or display faults",
+        ],
+    },
+    {
+        "slug": "viking",
+        "name": "Viking",
+        "tagline": "Pro-style ranges and ovens — igniters, thermostats and convection fans.",
+        "intro": "Viking ranges are heavy, precise machines — and their igniters, thermostats and convection fans fail like any other. We repair Viking ranges, ovens, cooktops and ventilation, with the care a pro-style kitchen expects.",
+        "issues": [
+            "Burner won't light / igniter clicking",
+            "Oven not heating or temperature off",
+            "Convection fan noise",
+            "Thermostat and safety valve",
+            "Griddle and broiler faults",
+            "Control board or display",
+        ],
+    },
+    {
+        "slug": "bosch",
+        "name": "Bosch",
+        "tagline": "Dishwashers first — E15, E24, drain pumps and door leaks.",
+        "intro": "Bosch dishwashers are one of the most common premium dishwashers in the area, and the E15 and E24 codes are the two calls we get most. We repair Bosch dishwashers, washers, dryers, ovens and cooktops.",
+        "issues": [
+            "E15 — water in the base",
+            "E24 — not draining",
+            "Dishes not clean / circulation pump",
+            "Door leak or latch",
+            "Washer not draining or spinning",
+            "Oven or cooktop element failure",
+        ],
+    },
+]
+
+CITIES = [
+    {"slug": "dacula", "name": "Dacula", "county": "Gwinnett", "zips": "30019", "tier": "core",
+     "note": "Our home base — if we're not on a call, we're minutes away."},
+    {"slug": "lawrenceville", "name": "Lawrenceville", "county": "Gwinnett", "zips": "30043–30046", "tier": "core",
+     "note": "The county seat and one of our busiest routes."},
+    {"slug": "buford", "name": "Buford", "county": "Gwinnett and Hall", "zips": "30518–30519", "tier": "core",
+     "note": "A straight run up I-985 from the shop."},
+    {"slug": "suwanee", "name": "Suwanee", "county": "Gwinnett and Forsyth", "zips": "30024", "tier": "route",
+     "note": "On our regular north-Gwinnett route."},
+    {"slug": "sugar-hill", "name": "Sugar Hill", "county": "Gwinnett", "zips": "30518", "tier": "core",
+     "note": "Next door to Buford — easy to fit into the day."},
+    {"slug": "snellville", "name": "Snellville", "county": "Gwinnett", "zips": "30078", "tier": "core",
+     "note": "A regular stop on the south side of the county."},
+    {"slug": "grayson", "name": "Grayson", "county": "Gwinnett", "zips": "30017", "tier": "core",
+     "note": "A straight run down US-20 from Dacula."},
+    {"slug": "loganville", "name": "Loganville", "county": "Walton and Gwinnett", "zips": "30052", "tier": "route",
+     "note": "Covered on the Walton County side of the route."},
+    {"slug": "lilburn", "name": "Lilburn", "county": "Gwinnett", "zips": "30047", "tier": "route",
+     "note": "Inside the radius, usually a next-morning slot."},
+    {"slug": "norcross", "name": "Norcross", "county": "Gwinnett", "zips": "30071, 30092, 30093", "tier": "route",
+     "note": "Southwest Gwinnett — we group these calls by day."},
+    {"slug": "duluth", "name": "Duluth", "county": "Gwinnett", "zips": "30096–30097", "tier": "route",
+     "note": "On the I-85 corridor route."},
+    {"slug": "auburn", "name": "Auburn", "county": "Barrow and Gwinnett", "zips": "30011", "tier": "core",
+     "note": "Close enough for same-day when the schedule allows."},
+    {"slug": "braselton", "name": "Braselton", "county": "Jackson and Gwinnett", "zips": "30517", "tier": "route",
+     "note": "Covered from the Dacula side of the county line."},
+    {"slug": "hoschton", "name": "Hoschton", "county": "Jackson", "zips": "30548", "tier": "route",
+     "note": "A short run up 124 from the shop."},
+    {"slug": "winder", "name": "Winder", "county": "Barrow", "zips": "30680", "tier": "route",
+     "note": "Inside the 25-mile radius on the Barrow County route."},
+    {"slug": "johns-creek", "name": "Johns Creek", "county": "Fulton", "zips": "30022, 30097", "tier": "route",
+     "note": "North Fulton — scheduled with the Duluth and Suwanee runs."},
+]
+
+NEARBY = {
+    "dacula": ["lawrenceville", "auburn", "grayson"],
+    "lawrenceville": ["dacula", "snellville", "duluth"],
+    "buford": ["sugar-hill", "dacula", "suwanee"],
+    "suwanee": ["duluth", "sugar-hill", "johns-creek"],
+    "sugar-hill": ["buford", "suwanee", "dacula"],
+    "snellville": ["grayson", "lawrenceville", "lilburn"],
+    "grayson": ["loganville", "snellville", "dacula"],
+    "loganville": ["grayson", "snellville", "auburn"],
+    "lilburn": ["snellville", "norcross", "lawrenceville"],
+    "norcross": ["duluth", "lilburn", "johns-creek"],
+    "duluth": ["suwanee", "norcross", "johns-creek"],
+    "auburn": ["dacula", "winder", "braselton"],
+    "braselton": ["hoschton", "auburn", "winder"],
+    "hoschton": ["braselton", "auburn", "winder"],
+    "winder": ["auburn", "braselton", "hoschton"],
+    "johns-creek": ["duluth", "suwanee", "norcross"],
+}
+
+SVC = {s["slug"]: s for s in SERVICES}
+BRAND = {b["slug"]: b for b in BRANDS}
+CITY = {c["slug"]: c for c in CITIES}
+
+# ---------------------------------------------------------------- templates
+
+def prefix_for(path: str) -> str:
+    return "" if "/" not in path else "../" * path.count("/")
+
+
+def url(path: str, p: str) -> str:
+    return p + path
+
+
+def phone_link(p: str, cls: str = "btn btn-primary", label: str = None) -> str:
+    label = label or f"Call {BUSINESS['phone_display']}"
+    return (
+        f'<a class="{cls}" href="tel:{BUSINESS["phone_href"]}">'
+        f'{PHONE_ICON}<span>{label}</span></a>'
+    )
+
+
+PHONE_ICON = (
+    '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" '
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 '
+    '19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 '
+    '2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11'
+    'L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7'
+    'A2 2 0 0 1 22 16.92z"/></svg>'
+)
+
+
+def head(path: str, title: str, desc: str, schemas: list) -> str:
+    p = prefix_for(path)
+    canonical = SITE_URL + "/" + ("" if path == "index.html" else path)
+    ld = json.dumps({"@context": "https://schema.org", "@graph": schemas}, ensure_ascii=False)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EZ FIX Appliance Repair">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{canonical}">
+<meta name="theme-color" content="#15171b">
+<link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="{SITE_URL}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{p}assets/styles.css">
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+"""
+
+
+def header(p: str, active: str = "") -> str:
+    def cls(key):
+        return ' class="is-active"' if active == key else ""
+
+    return f"""<div class="utility">
+  <div class="wrap utility-inner">
+    <span>Dacula, GA &middot; 25-mile service radius</span>
+    <span class="utility-hours">{BUSINESS["hours"]}</span>
+    <a href="tel:{BUSINESS["phone_href"]}">{BUSINESS["phone_display"]}</a>
+  </div>
+</div>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="{url('index.html', p)}" aria-label="EZ FIX Appliance Repair — home">
+      <span class="logo-mark" aria-hidden="true">EZ</span>
+      <span class="logo-text">EZFIX<span class="logo-sub">Appliance Repair</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="{url('services/index.html', p)}"{cls('services')}>Services</a>
+      <a href="{url('brands/index.html', p)}"{cls('brands')}>Brands</a>
+      <a href="{url('areas/index.html', p)}"{cls('areas')}>Service Areas</a>
+      <a href="{url('index.html', p)}#pricing">Pricing</a>
+      <a href="{url('contact.html', p)}"{cls('contact')}>Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-phone" href="tel:{BUSINESS["phone_href"]}">{PHONE_ICON}<span>{BUSINESS["phone_display"]}</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+"""
+
+
+def footer(p: str) -> str:
+    services = "".join(
+        f'<li><a href="{url("services/" + s["slug"] + "-repair.html", p)}">{E(s["name"])} repair</a></li>'
+        for s in SERVICES
+    )
+    areas = "".join(
+        f'<li><a href="{url("areas/" + c["slug"] + "-ga.html", p)}">{E(c["name"])}, GA</a></li>'
+        for c in CITIES[:8]
+    )
+    return f"""</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo logo-light" href="{url('index.html', p)}">
+          <span class="logo-mark" aria-hidden="true">EZ</span>
+          <span class="logo-text">EZFIX<span class="logo-sub">Appliance Repair</span></span>
+        </a>
+        <p>Appliance repair for Dacula, Lawrenceville, Buford and the rest of Gwinnett County. Refrigerators, laundry, cooking and dishwashers.</p>
+      </div>
+      <div>
+        <h3>Repairs</h3>
+        <ul>{services}</ul>
+      </div>
+      <div>
+        <h3>Service areas</h3>
+        <ul>{areas}<li><a href="{url('areas/index.html', p)}">All areas &rarr;</a></li></ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <a class="footer-phone" href="tel:{BUSINESS["phone_href"]}">{BUSINESS["phone_display"]}</a>
+        <p class="footer-meta">{BUSINESS["hours"]}<br>Dacula, GA {BUSINESS["zip"]}<br><a href="mailto:{BUSINESS["email"]}">{BUSINESS["email"]}</a></p>
+        <a class="footer-cta" href="{url('contact.html', p)}">Request a service call &rarr;</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 {BUSINESS["legal"]} &middot; Dacula, GA</span>
+      <span>Licensed &amp; insured &middot; 90-day parts and labor warranty</span>
+    </div>
+  </div>
+</footer>
+<div class="mobile-call">
+  <a class="mc-call" href="tel:{BUSINESS["phone_href"]}">{PHONE_ICON}<span>{BUSINESS["phone_display"]}</span></a>
+  <a class="mc-book" href="{url('contact.html', p)}">Request a visit</a>
+</div>
+<script src="{p}assets/app.js" defer></script>
+</body>
+</html>
+"""
+
+
+def local_business_schema() -> dict:
+    return {
+        "@type": "LocalBusiness",
+        "@id": SITE_URL + "/#business",
+        "name": BUSINESS["name"],
+        "legalName": BUSINESS["legal"],
+        "url": SITE_URL + "/",
+        "telephone": "+1-404-918-7021",
+        "email": BUSINESS["email"],
+        "priceRange": "$$",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": BUSINESS["city"],
+            "addressRegion": BUSINESS["state"],
+            "postalCode": BUSINESS["zip"],
+            "addressCountry": "US",
+        },
+        "areaServed": [{"@type": "City", "name": f"{c['name']}, GA"} for c in CITIES],
+        "openingHoursSpecification": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            "opens": "08:00",
+            "closes": "19:00",
+        },
+        "description": "Appliance repair in Dacula, GA and across Gwinnett County: refrigerators, washers, dryers, ovens, stoves and dishwashers.",
+    }
+
+
+def breadcrumb_schema(crumbs: list, path: str) -> dict:
+    items = []
+    for i, (label, target) in enumerate(crumbs, start=1):
+        if target is None:
+            target = path
+        items.append({
+            "@type": "ListItem",
+            "position": i,
+            "name": label,
+            "item": SITE_URL + "/" + ("" if target == "index.html" else target),
+        })
+    return {"@type": "BreadcrumbList", "itemListElement": items}
+
+
+def faq_schema(faqs: list) -> dict:
+    return {
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": q,
+                "acceptedAnswer": {"@type": "Answer", "text": a},
+            }
+            for q, a in faqs
+        ],
+    }
+
+
+def page(path: str, title: str, desc: str, body: str, faqs: list = None,
+         crumbs: list = None, active: str = "", extra_schemas: list = None) -> str:
+    p = prefix_for(path)
+    schemas = [local_business_schema()]
+    if crumbs:
+        schemas.append(breadcrumb_schema(crumbs, path))
+    if faqs:
+        schemas.append(faq_schema(faqs))
+    if extra_schemas:
+        schemas.extend(extra_schemas)
+    return head(path, title, desc, schemas) + header(p, active) + body + footer(p)
+
+
+def write(path: str, content: str, priority: str = "0.6") -> None:
+    target = ROOT / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+    PAGES.append((path, priority))
+
+
+PAGES = []
+
+# ---------------------------------------------------------------- components
+
+def crumbs_html(items: list, p: str) -> str:
+    parts = []
+    for label, target in items:
+        if target:
+            parts.append(f'<a href="{url(target, p)}">{E(label)}</a>')
+        else:
+            parts.append(f'<span aria-current="page">{E(label)}</span>')
+    return '<nav class="breadcrumb" aria-label="Breadcrumb">' + '<span class="sep">/</span>'.join(parts) + "</nav>"
+
+
+def county_label(c: dict) -> str:
+    parts = c["county"].split(" and ")
+    if len(parts) > 1:
+        return " & ".join(parts) + " counties"
+    return c["county"] + " County"
+
+
+def page_hero(eyebrow: str, h1: str, lede: str, chips: list = None,
+              crumbs: list = None, p: str = "", aside: str = "") -> str:
+    chip_html = ""
+    if chips:
+        chip_html = '<ul class="chip-row">' + "".join(f"<li>{E(c)}</li>" for c in chips) + "</ul>"
+    crumb_html = crumbs_html(crumbs, p) if crumbs else ""
+    if aside:
+        inner = f"""<div class="page-hero-grid">
+      <div>{crumb_html}<span class="eyebrow">{E(eyebrow)}</span><h1>{h1}</h1><p class="lede">{lede}</p>{chip_html}</div>
+      {aside}
+    </div>"""
+    else:
+        inner = f"""{crumb_html}<span class="eyebrow">{E(eyebrow)}</span>
+      <h1>{h1}</h1>
+      <p class="lede">{lede}</p>
+      {chip_html}"""
+    return f'<section class="page-hero"><div class="wrap">{inner}</div></section>'
+
+
+def price_card(p: str, compact: bool = False) -> str:
+    return f"""<div class="price-card">
+  <span class="price-label">Diagnostic visit</span>
+  <p class="price"><span class="currency">$</span>{BUSINESS["fee"]}</p>
+  <p class="price-sub">Credited toward the repair when you approve it.</p>
+  <ul class="tick-list">
+    <li>Travel inside the {BUSINESS["radius"]}-mile radius</li>
+    <li>Full diagnosis in front of you</li>
+    <li>Written estimate before any work</li>
+  </ul>
+  <p class="price-foot">Decline the repair and the ${BUSINESS["fee"]} diagnostic is all you owe.</p>
+  {"" if compact else phone_link(p, "btn btn-dark btn-block")}
+</div>"""
+
+
+def booking_form(p: str) -> str:
+    service_opts = "".join(f'<option value="{s["slug"]}">{E(s["name"])}</option>' for s in SERVICES)
+    brand_opts = "".join(f'<option value="{b["slug"]}">{E(b["name"])}</option>' for b in BRANDS)
+    return f"""<form class="call-form" data-demo-form novalidate>
+  <!-- BACKEND HOOK: POST this form to the booking endpoint (Formspree, Netlify form,
+       or a serverless handler) and remove the demo notice in assets/app.js. -->
+  <div class="field-row">
+    <label>Name<input name="name" type="text" autocomplete="name" required></label>
+    <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+  </div>
+  <div class="field-row">
+    <label>ZIP code<input name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></label>
+    <label>Appliance<select name="appliance" required>
+      <option value="">Choose&hellip;</option>{service_opts}
+    </select></label>
+  </div>
+  <label>Brand<select name="brand">
+    <option value="">Not sure</option>{brand_opts}<option value="other">Other</option>
+  </select></label>
+  <label>What's happening?<textarea name="symptom" rows="2" placeholder="e.g. fridge is warm, freezer still cold"></textarea></label>
+  <button class="btn btn-primary btn-block" type="submit">Request callback</button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+</form>"""
+
+
+def dispatch_card(p: str) -> str:
+    return f"""<aside class="dispatch">
+  <h2>Request a service call</h2>
+  <p class="dispatch-sub">Same-day slots go fast. Call for the fastest response — the form is for callbacks.</p>
+  {booking_form(p)}
+  <p class="dispatch-alt">Or call <a href="tel:{BUSINESS["phone_href"]}">{BUSINESS["phone_display"]}</a> &middot; {BUSINESS["hours"]}</p>
+</aside>"""
+
+
+def service_card(s: dict, p: str, featured: bool = False, index: int = 1) -> str:
+    syms = "".join(f"<li>{E(x)}</li>" for x in s["symptoms"][:3])
+    return f"""<a class="service-card{' is-featured' if featured else ''}" href="{url('services/' + s['slug'] + '-repair.html', p)}">
+  <span class="card-index">{index:02d}</span>
+  <h3>{E(s["name"])} repair</h3>
+  <p class="card-note">{E(s["blurb"])}</p>
+  <ul class="card-symptoms">{syms}</ul>
+  <span class="card-link">{E(s["name"])} repair &rarr;</span>
+</a>"""
+
+
+def symptom_list(items: list, limit: int = None) -> str:
+    use = items[:limit] if limit else items
+    return '<ul class="symptom-list">' + "".join(f"<li>{E(x)}</li>" for x in use) + "</ul>"
+
+
+def brand_chips(p: str, exclude: str = "") -> str:
+    items = []
+    for b in BRANDS:
+        if b["slug"] == exclude:
+            continue
+        items.append(f'<li><a class="chip" href="{url("brands/" + b["slug"] + "-repair.html", p)}">{E(b["name"])}</a></li>')
+    return '<ul class="chip-row chip-row-links">' + "".join(items) + "</ul>"
+
+
+def area_links(p: str, exclude: str = "", limit: int = None) -> str:
+    cities = [c for c in CITIES if c["slug"] != exclude]
+    if limit:
+        cities = cities[:limit]
+    items = "".join(
+        f'<li><a href="{url("areas/" + c["slug"] + "-ga.html", p)}"><span>{E(c["name"])}</span><small>{E(c["zips"])}</small></a></li>'
+        for c in cities
+    )
+    return f'<ul class="area-list">{items}</ul>'
+
+
+def process_block(p: str, heading: str = "How a service call runs") -> str:
+    return f"""<section class="section section-tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">The visit</span><h2>{E(heading)}</h2></div>
+      <p class="lede">No call center, no vague window. One technician, a written estimate, and a repair you can watch happen.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="step-num">01</span><h3>Call or send the form</h3><p>Tell us the appliance, the brand and what it's doing. We'll give you an arrival window and call before heading over.</p></li>
+      <li><span class="step-num">02</span><h3>Diagnose and quote</h3><p>The technician tests the machine in front of you, names the failed part, and prices parts and labor before starting.</p></li>
+      <li><span class="step-num">03</span><h3>Repair and warranty</h3><p>Most repairs finish on the first visit. You keep the failed part and get a {BUSINESS["warranty"]} warranty on parts and labor.</p></li>
+    </ol>
+  </div>
+</section>"""
+
+
+def faq_block(faqs: list, p: str, eyebrow: str = "FAQ", heading: str = "Straight answers",
+              intro: str = "") -> str:
+    items = "".join(
+        f'<details><summary>{E(q)}</summary><div class="faq-a"><p>{E(a)}</p></div></details>'
+        for q, a in faqs
+    )
+    if not intro:
+        intro = f"Can't find your answer? Call {BUSINESS['phone_display']} — a person answers during business hours."
+    return f"""<section class="section">
+  <div class="wrap faq-grid">
+    <div class="faq-intro">
+      <span class="eyebrow">{E(eyebrow)}</span>
+      <h2>{E(heading)}</h2>
+      <p>{intro}</p>
+      {phone_link(p, "btn btn-ghost")}
+    </div>
+    <div class="faq-list">{items}</div>
+  </div>
+</section>"""
+
+
+def warranty_band() -> str:
+    return f"""<section class="dark-band">
+  <div class="wrap band-grid">
+    <div>
+      <span class="eyebrow eyebrow-light">Warranty &amp; paperwork</span>
+      <h2>The part is warranted. The price is agreed first.</h2>
+    </div>
+    <ul class="band-list">
+      <li><strong>{BUSINESS["warranty"]} warranty</strong><span>Parts and labor on the repair we performed, from the invoice date. The terms are printed on the invoice.</span></li>
+      <li><strong>Licensed &amp; insured</strong><span>Work performed by the owner-operated EZ FIX crew, with liability coverage on every visit.</span></li>
+      <li><strong>You keep the failed part</strong><span>Ask for it. Seeing the burned board or cracked pump is worth more than a paragraph of reassurance.</span></li>
+    </ul>
+  </div>
+</section>"""
+
+
+def cta_band(p: str, heading: str = "Something's not working. Let's fix it today.",
+             sub: str = "Call for a same-day slot, or send the form and we'll call you back.") -> str:
+    return f"""<section class="cta-band">
+  <div class="wrap cta-inner">
+    <div>
+      <span class="eyebrow">Dacula, GA &middot; {BUSINESS["hours"]}</span>
+      <h2>{E(heading)}</h2>
+      <p>{E(sub)}</p>
+    </div>
+    <div class="cta-actions">
+      {phone_link(p, "btn btn-dark")}
+      <a class="btn btn-ghost-dark" href="{url('contact.html', p)}">Request a visit</a>
+    </div>
+  </div>
+</section>"""
+
+
+# ---------------------------------------------------------------- FAQs
+
+HOME_FAQ = [
+    ("How much does a service call cost?",
+     f"${BUSINESS['fee']} for the diagnostic visit anywhere inside our {BUSINESS['radius']}-mile radius. It covers travel, a full diagnosis and a written estimate. When you approve the repair, the ${BUSINESS['fee']} comes off the bill; if you decline, the ${BUSINESS['fee']} is all you owe."),
+    ("Can you come today?",
+     "Often, yes. Same-day slots depend on the route and whether the part is on the van — call before noon for the best chance. A refrigerator that's completely warm gets priority because food safety doesn't wait."),
+    ("Do you repair or replace?",
+     "We'll tell you when a repair stops making sense: when parts and labor approach half the price of a comparable new unit, or when an older refrigerator needs sealed-system work. You get the number and the reasoning, then you decide."),
+    ("Which brands do you service?",
+     "Samsung, LG, Whirlpool, GE, KitchenAid, Sub-Zero, Viking and Bosch — plus Maytag, Frigidaire, Electrolux, Thermador, Wolf, Miele, Kenmore and Speed Queen. If yours isn't listed, call and ask; the answer is usually yes."),
+    ("What does the 90-day warranty cover?",
+     "Parts and labor on the repair we performed, for 90 days from the invoice date. It doesn't cover an unrelated failure elsewhere in the machine. The terms are printed on your invoice."),
+    ("Do you carry parts on the van?",
+     "Common failures — drain pumps, igniters, lid locks, heating elements, thermostats — usually ride on the van. A specialty or factory part can take a few days; we'll tell you the lead time before you approve the repair."),
+]
+
+
+def service_faqs(s: dict) -> list:
+    return [
+        (f"How much is {s['lower']} repair?",
+         f"The diagnostic is ${BUSINESS['fee']} and is credited toward the repair when you approve it. The repair price depends on the failed part; you get a written estimate before any work starts."),
+        ("Can you fix it on the first visit?",
+         f"Most {s['lower']} repairs finish on the first visit because the common parts ride on the van. If a factory part has to be ordered, we schedule the return visit before we leave."),
+        ("Is the work warranted?",
+         f"Yes — 90 days on parts and labor for the repair we performed, from the invoice date."),
+        (f"Do you work on built-in and premium {s['lower']} units?",
+         "Yes. We service standard and premium lines, including the built-in units many shops decline."),
+    ]
+
+
+def brand_faqs(b: dict) -> list:
+    return [
+        (f"Do you use OEM parts for {b['name']}?",
+         "OEM where the part matters and is available; a quality aftermarket equivalent when it doesn't change reliability. The estimate names which one you're paying for."),
+        (f"How fast can you get {b['name']} parts?",
+         f"Common {b['name']} parts are on the van or at a local supplier. Factory-only parts usually take a few business days — you'll know the lead time before approving."),
+        (f"Is {b['name']} repair worth it?",
+         "Usually, if the machine is under about eight years old and the repair is a pump, board, igniter or fan. Sealed-system work on an older unit is where replacement often wins — we'll give you the comparison."),
+    ]
+
+
+CITY_FAQ_TEMPLATE = [
+    ("How much does a service call cost in {city}?",
+     "$89 for the diagnostic visit, and {city} is inside our regular 25-mile radius, so there's no trip charge on top. The fee is credited toward the repair when you approve it."),
+    ("Can you come to {city} today?",
+     "Often. {tier_line} Call before noon for the best chance and we'll tell you honestly what's open."),
+    ("Which appliances do you repair in {city}?",
+     "Refrigerators, washers, dryers, ovens and stoves, and dishwashers — gas and electric, standard and built-in. If you're not sure your appliance is covered, call and describe it."),
+]
+
+
+def city_faqs(c: dict) -> list:
+    if c["tier"] == "core":
+        tier_line = f"{c['name']} is one of the towns we reach first, so same-day is realistic when the part is on the van."
+    else:
+        tier_line = f"{c['name']} is on our regular route, so most calls there land same-day or the next morning."
+    return [(q.format(city=c["name"]), a.format(city=c["name"], tier_line=tier_line)) for q, a in CITY_FAQ_TEMPLATE]
+
+
+COMBO_FAQ_TEMPLATE = [
+    ("How much does {service} repair cost in {city}?",
+     f"The ${BUSINESS['fee']} diagnostic covers the visit and is credited toward the repair when you approve it. The repair itself is priced from the failed part — in writing, before work starts."),
+    ("Can you get to {city} today?",
+     "Same-day depends on the route and the part. Call before noon; {city} is inside the 25-mile radius and we'll give you a real window, not a whole-day promise."),
+    ("What if the repair isn't worth it?",
+     "We'll say so. If parts and labor approach half the price of a comparable new unit, or the machine needs sealed-system work at an age where that doesn't pay back, you'll hear it before you spend."),
+]
+
+
+# ---------------------------------------------------------------- pages
+
+def home_page() -> None:
+    p = ""
+    faqs = HOME_FAQ
+    service_cards = "".join(
+        service_card(s, p, featured=(i == 0), index=i + 1) for i, s in enumerate(SERVICES)
+    )
+    body = f"""<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Dacula, GA &middot; {BUSINESS["radius"]}-mile service radius</span>
+      <h1>Appliance repair in Dacula — <em>usually the same day.</em></h1>
+      <p class="lede">Refrigerators, washers, dryers, ovens and dishwashers. One technician diagnoses the fault, quotes the repair before starting, and backs the work for 90 days.</p>
+      <div class="hero-actions">
+        {phone_link(p, "btn btn-primary btn-lg")}
+        <a class="btn btn-ghost" href="#services">See what we fix</a>
+      </div>
+      <ul class="trust-row">
+        <li>Same-day &amp; next-day visits</li>
+        <li>${BUSINESS["fee"]} diagnostic, credited to the repair</li>
+        <li>Licensed &amp; insured</li>
+      </ul>
+    </div>
+    {dispatch_card(p)}
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">What we repair</span><h2>The five appliances that stop a household</h2></div>
+      <p class="lede">Each job starts from the symptom you're seeing — not a generic tune-up. Pick the machine, or call and describe the noise.</p>
+    </div>
+    <div class="service-grid">{service_cards}</div>
+  </div>
+</section>
+
+<section class="section section-alt" id="pricing">
+  <div class="wrap split">
+    <div class="prose">
+      <span class="eyebrow">Pricing</span>
+      <h2>The price is settled before the repair starts.</h2>
+      <p>${BUSINESS["fee"]} covers the diagnostic visit anywhere inside our {BUSINESS["radius"]}-mile radius: travel, a full diagnosis, and a written estimate before any work begins.</p>
+      <p>Approve the repair and the ${BUSINESS["fee"]} comes off the bill. Decline it and the ${BUSINESS["fee"]} is all you owe — no surprise labor line, no charge for the estimate.</p>
+      <ul class="tick-list tick-list-lg">
+        <li>Travel inside the {BUSINESS["radius"]}-mile radius</li>
+        <li>Diagnosis in front of you, not over the phone</li>
+        <li>Written estimate — parts and labor, itemized</li>
+        <li>You keep the failed part</li>
+      </ul>
+    </div>
+    {price_card(p)}
+  </div>
+</section>
+
+{process_block(p)}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">Brands</span><h2>We know the brands in your kitchen.</h2></div>
+      <p class="lede">The brand pages list the failures we see most on each line — and where the parts come from.</p>
+    </div>
+    <ul class="brand-grid">
+      {"".join(f'<li><a href="{url("brands/" + b["slug"] + "-repair.html", p)}"><span>{E(b["name"])}</span><small>Repair &rarr;</small></a></li>' for b in BRANDS)}
+    </ul>
+    <p class="brand-note">Also serviced: Maytag, Frigidaire, Electrolux, Thermador, Wolf, Miele, Kenmore and Speed Queen. <a href="{url('contact.html', p)}">Ask about yours &rarr;</a></p>
+  </div>
+</section>
+
+<section class="section section-alt" id="areas">
+  <div class="wrap split">
+    <div class="prose">
+      <span class="eyebrow">Service area</span>
+      <h2>Based in Dacula. On the road across Gwinnett.</h2>
+      <p>Our regular service radius is about {BUSINESS["radius"]} miles from Dacula — Lawrenceville, Buford, Snellville, Duluth, Winder and the towns between them. No trip charge inside the radius.</p>
+      <p>If your town isn't listed, call. We'll tell you straight whether we cover it and when we can be there.</p>
+      <a class="btn btn-ghost" href="{url('areas/index.html', p)}">All service areas</a>
+    </div>
+    <div>{area_links(p, limit=12)}
+      <a class="area-more" href="{url('areas/index.html', p)}">See all 16 areas &rarr;</a>
+    </div>
+  </div>
+</section>
+
+{warranty_band()}
+
+{faq_block(faqs, p)}
+
+{cta_band(p)}
+"""
+    desc = ("Same-day appliance repair in Dacula, GA and across Gwinnett County. Refrigerators, washers, dryers, "
+            f"ovens and dishwashers. ${BUSINESS['fee']} diagnostic, 90-day warranty.")
+    write("index.html", page(
+        "index.html",
+        "Appliance Repair in Dacula, GA | Same-Day Service | EZ FIX",
+        desc, body, faqs=faqs, active="home"
+    ), "1.0")
+
+
+def services_hub() -> None:
+    path = "services/index.html"
+    p = prefix_for(path)
+    cards = ""
+    for i, s in enumerate(SERVICES):
+        cards += f"""<a class="hub-card" href="{url('services/' + s['slug'] + '-repair.html', p)}">
+  <span class="card-index">{i+1:02d}</span>
+  <h2>{E(s['name'])} repair</h2>
+  <p>{E(s['blurb'])}</p>
+  <ul class="card-symptoms">{"".join(f"<li>{E(x)}</li>" for x in s["symptoms"][:4])}</ul>
+  <span class="card-link">View {E(s['lower'])} repair &rarr;</span>
+</a>"""
+    body = page_hero(
+        "Services", "Appliance repair services",
+        "Five appliance categories, each with the symptoms we're called for most, the brands we service and the price before work starts.",
+        chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
+        crumbs=[("Home", "index.html"), ("Services", None)],
+        p=p,
+    ) + f"""<section class="section"><div class="wrap">
+  <div class="hub-grid">{cards}</div>
+</div></section>
+{cta_band(p)}"""
+    write("services/index.html", page(
+        "services/index.html",
+        "Appliance Repair Services | Refrigerator, Washer, Dryer, Oven, Dishwasher",
+        "Appliance repair services in Dacula, GA: refrigerator, washer, dryer, oven and stove, and dishwasher repair. $89 diagnostic, 90-day warranty.",
+        body, crumbs=[("Home", "index.html"), ("Services", None)], active="services"
+    ), "0.8")
+
+
+def service_page(s: dict) -> None:
+    path = f"services/{s['slug']}-repair.html"
+    p = prefix_for(path)
+    faqs = service_faqs(s)
+    city_links = "".join(
+        f'<li><a href="{url(f"{s["slug"]}-repair-{c["slug"]}-ga.html", p)}">{E(c["name"])}</a></li>'
+        for c in CITIES
+    )
+    body = page_hero(
+        "Service",
+        f"{E(s['name'])} repair in Dacula, GA",
+        f"{E(s['blurb'])} Diagnosed on site, quoted in writing, and repaired with a {BUSINESS['warranty']} warranty on parts and labor.",
+        chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "Licensed & insured"],
+        crumbs=[("Home", "index.html"), ("Services", "services/index.html"), (f"{s['name']} repair", None)],
+        aside=dispatch_card(p),
+        p=p,
+    ) + f"""
+<section class="section"><div class="wrap page-grid">
+  <div class="prose">
+    <h2>What we actually fix</h2>
+    <p>{E(s['intro'])}</p>
+    <h2>Common {E(s['lower'])} problems we're called for</h2>
+    {symptom_list(s['symptoms'])}
+    <h2>Brands we service</h2>
+    <p>We stock or source parts for the major US brands. Brand pages list the specific failures we see most.</p>
+    {brand_chips(p)}
+    <h2>{E(s['name'])} repair by city</h2>
+    <p>Inside the {BUSINESS['radius']}-mile radius from Dacula, we cover every town below. Each page lists the same symptoms with local scheduling notes.</p>
+    <ul class="city-inline">{city_links}</ul>
+  </div>
+  <aside class="aside">
+    {price_card(p)}
+    <div class="aside-card">
+      <h3>Book a {E(s['lower'])} call</h3>
+      <p>Tell us the brand and what it's doing. We'll give you an arrival window and call before heading over.</p>
+      {phone_link(p, "btn btn-dark btn-block")}
+      <a class="aside-link" href="{url('contact.html', p)}">Or request a callback &rarr;</a>
+    </div>
+  </aside>
+</div></section>
+{process_block(p)}
+{faq_block(faqs, p)}
+{cta_band(p, f"{E(s['name'])} acting up? Let's get it diagnosed.")}
+"""
+    write(path, page(
+        path,
+        f"{s['name']} Repair in Dacula, GA | EZ FIX Appliance Repair",
+        f"{s['name']} repair in Dacula, GA and across Gwinnett County. {s['blurb']} ${BUSINESS['fee']} diagnostic, 90-day warranty. Same-day when the route allows.",
+        body,
+        faqs=faqs,
+        crumbs=[("Home", "index.html"), ("Services", "services/index.html"), (f"{s['name']} repair", None)],
+        active="services",
+    ), "0.8")
+
+
+def brands_hub() -> None:
+    path = "brands/index.html"
+    p = prefix_for(path)
+    cards = ""
+    for i, b in enumerate(BRANDS):
+        cards += f"""<a class="hub-card" href="{url('brands/' + b['slug'] + '-repair.html', p)}">
+  <span class="card-index">{i+1:02d}</span>
+  <h2>{E(b['name'])} repair</h2>
+  <p>{E(b['tagline'])}</p>
+  <ul class="card-symptoms">{"".join(f"<li>{E(x)}</li>" for x in b["issues"][:3])}</ul>
+  <span class="card-link">{E(b['name'])} repair &rarr;</span>
+</a>"""
+    body = page_hero(
+        "Brands", "Appliance brands we repair",
+        "American homeowners search repair by brand — so each brand has its own page listing the failures we see most and how parts are sourced.",
+        chips=["OEM where it matters", "Factory parts sourced", "Built-in &amp; pro-style lines"],
+        crumbs=[("Home", "index.html"), ("Brands", None)],
+        p=p,
+    ) + f"""<section class="section"><div class="wrap">
+  <div class="hub-grid hub-grid-4">{cards}</div>
+  <p class="brand-note">Also serviced: Maytag, Frigidaire, Electrolux, Thermador, Wolf, Miele, Kenmore and Speed Queen. <a href="{url('contact.html', p)}">Ask about yours &rarr;</a></p>
+</div></section>
+{cta_band(p)}"""
+    write("brands/index.html", page(
+        "brands/index.html",
+        "Appliance Brands We Repair | Samsung, LG, Whirlpool, GE, Sub-Zero, Viking, Bosch",
+        "Brand-specific appliance repair in Dacula, GA: Samsung, LG, Whirlpool, GE, KitchenAid, Sub-Zero, Viking and Bosch. $89 diagnostic, 90-day warranty.",
+        body, crumbs=[("Home", "index.html"), ("Brands", None)], active="brands"
+    ), "0.8")
+
+
+def brand_page(b: dict) -> None:
+    path = f"brands/{b['slug']}-repair.html"
+    p = prefix_for(path)
+    faqs = brand_faqs(b)
+    service_links = "".join(
+        f'<li><a href="{url("services/" + s["slug"] + "-repair.html", p)}">{E(s["name"])} repair</a></li>'
+        for s in SERVICES
+    )
+    body = page_hero(
+        "Brand service",
+        f"{E(b['name'])} appliance repair in Dacula, GA",
+        E(b["tagline"]),
+        chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
+        crumbs=[("Home", "index.html"), ("Brands", "brands/index.html"), (f"{b['name']} repair", None)],
+        aside=dispatch_card(p),
+        p=p,
+    ) + f"""
+<section class="section"><div class="wrap page-grid">
+  <div class="prose">
+    <h2>Working on {E(b['name'])} appliances</h2>
+    <p>{E(b['intro'])}</p>
+    <h2>Common {E(b['name'])} failures we're called for</h2>
+    {symptom_list(b['issues'])}
+    <h2>What we repair</h2>
+    <ul class="city-inline">{service_links}</ul>
+    <h2>Parts and lead time</h2>
+    <p>Common wear parts for {E(b['name'])} — pumps, elements, igniters, lid locks and boards — are usually on the van or at a local supplier. Factory-only parts take a few business days, and you'll hear the lead time before approving the repair. The estimate says whether the part is OEM or a quality aftermarket equivalent.</p>
+    <h2>Where we service {E(b['name'])}</h2>
+    <p>All {len(CITIES)} towns on our route, from Dacula out to Winder and Johns Creek.</p>
+    <p><a class="btn btn-ghost" href="{url('areas/index.html', p)}">Check your area</a></p>
+  </div>
+  <aside class="aside">
+    {price_card(p)}
+    <div class="aside-card">
+      <h3>{E(b['name'])} not behaving?</h3>
+      <p>Give us the model number from the door frame or back panel and the symptom. We'll tell you what the call looks like.</p>
+      {phone_link(p, "btn btn-dark btn-block")}
+      <a class="aside-link" href="{url('contact.html', p)}">Request a callback &rarr;</a>
+    </div>
+  </aside>
+</div></section>
+{faq_block(faqs, p)}
+{cta_band(p, f"{E(b['name'])} repair, without the guesswork.")}
+"""
+    write(path, page(
+        path,
+        f"{b['name']} Appliance Repair in Dacula, GA | EZ FIX",
+        f"{b['name']} appliance repair in Dacula, GA and Gwinnett County. {b['tagline']} ${BUSINESS['fee']} diagnostic, 90-day warranty.",
+        body,
+        faqs=faqs,
+        crumbs=[("Home", "index.html"), ("Brands", "brands/index.html"), (f"{b['name']} repair", None)],
+        active="brands",
+    ), "0.8")
+
+
+def areas_hub() -> None:
+    path = "areas/index.html"
+    p = prefix_for(path)
+    rows = "".join(
+        f"""<a class="area-row" href="{url('areas/' + c['slug'] + '-ga.html', p)}">
+  <span class="area-name">{E(c['name'])}, GA</span>
+  <span class="area-county">{E(county_label(c))}</span>
+  <span class="area-zip">{E(c['zips'])}</span>
+  <span class="area-arrow">&rarr;</span>
+</a>"""
+        for c in CITIES
+    )
+    body = page_hero(
+        "Service area", "Appliance repair across Gwinnett and beyond",
+        f"Sixteen towns inside a {BUSINESS['radius']}-mile radius of Dacula. No trip charge inside the radius — the diagnostic covers the drive.",
+        chips=["Same-day & next-day routes", f"${BUSINESS['fee']} diagnostic — credited to the repair", "Licensed & insured"],
+        crumbs=[("Home", "index.html"), ("Service areas", None)],
+        p=p,
+    ) + f"""<section class="section"><div class="wrap">
+  <div class="area-table">{rows}</div>
+  <p class="brand-note">Outside the radius? Call anyway — we'll tell you straight whether the drive makes sense.</p>
+</div></section>
+{cta_band(p)}"""
+    write("areas/index.html", page(
+        "areas/index.html",
+        "Service Areas | Appliance Repair in Gwinnett County, GA | EZ FIX",
+        "Appliance repair in Dacula, Lawrenceville, Buford, Suwanee, Snellville, Duluth and 10 more towns inside a 25-mile radius of Dacula, GA.",
+        body, crumbs=[("Home", "index.html"), ("Service areas", None)], active="areas"
+    ), "0.8")
+
+
+def city_page(c: dict) -> None:
+    path = f"areas/{c['slug']}-ga.html"
+    p = prefix_for(path)
+    faqs = city_faqs(c)
+    svc_rows = "".join(
+        f"""<a class="svc-row" href="{url(f"{s['slug']}-repair-{c['slug']}-ga.html", p)}">
+  <span>{E(s['name'])} repair</span><span class="z">{E(s['blurb'])}</span><span class="area-arrow">&rarr;</span>
+</a>"""
+        for s in SERVICES
+    )
+    nearby = "".join(
+        f'<li><a href="{url("areas/" + CITY[n]["slug"] + "-ga.html", p)}">{E(CITY[n]["name"])}, GA</a></li>'
+        for n in NEARBY[c["slug"]]
+    )
+    tier_line = (f"same-day is realistic in {c['name']} when the part is on the van"
+                 if c["tier"] == "core" else
+                 f"most {c['name']} calls land same-day or the next morning")
+    body = page_hero(
+        "Service area",
+        f"Appliance repair in {E(c['name'])}, GA",
+        f"{E(c['note'])} {tier_line.capitalize()}. Diagnostic ${BUSINESS['fee']}, credited to the repair, and no trip charge inside the {BUSINESS['radius']}-mile radius.",
+        chips=[f"ZIP {E(c['zips'])}", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
+        crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"), (f"{c['name']}, GA", None)],
+        aside=dispatch_card(p),
+        p=p,
+    ) + f"""
+<section class="section"><div class="wrap">
+  <div class="section-head">
+    <div><span class="eyebrow">Local repairs</span><h2>What we fix in {E(c['name'])}</h2></div>
+    <p class="lede">Every appliance below has its own page with the symptoms, brands and pricing for {E(c['name'])}. If the machine isn't listed, call and describe it.</p>
+  </div>
+  <div class="svc-table">{svc_rows}</div>
+</div></section>
+
+<section class="section section-alt"><div class="wrap split">
+  <div class="prose">
+    <span class="eyebrow">Why us</span>
+    <h2>{E(c['name'])} is inside the route, not an exception.</h2>
+    <p>{E(c['name'])} sits inside our {BUSINESS['radius']}-mile service radius from Dacula, in {E(county_label(c))}, so the drive is part of the job — no out-of-area surcharge.</p>
+    <p>Same-day slots depend on the route and the part. Call before noon and we'll tell you honestly whether we can make it today, or book the next morning and hold the window.</p>
+    <ul class="tick-list tick-list-lg">
+      <li>One technician, start to finish</li>
+      <li>Written estimate before any work</li>
+      <li>Common parts on the van</li>
+      <li>{BUSINESS['warranty']} warranty on parts and labor</li>
+    </ul>
+  </div>
+  {price_card(p)}
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section-head">
+    <div><span class="eyebrow">Symptoms</span><h2>What {E(c['name'])} calls us about</h2></div>
+    <p class="lede">These are the failures that fill the schedule — if yours sounds like one of them, say so when you call.</p>
+  </div>
+  {symptom_list([
+      "Refrigerator warm, freezer still cold",
+      "Washer full of standing water",
+      "Dryer turns but clothes stay cold",
+      "Oven won't heat or heats unevenly",
+      "Dishwasher won't drain",
+      "Ice maker leaking or not producing",
+      "Washer banging during spin",
+      "Oven igniter clicking constantly",
+  ])}
+</div></section>
+
+{process_block(p)}
+
+<section class="section section-alt"><div class="wrap split">
+  <div class="prose">
+    <span class="eyebrow">Nearby</span>
+    <h2>Other towns we cover near {E(c['name'])}</h2>
+    <p>If you're just outside {E(c['name'])}, one of these pages is probably closer to your address.</p>
+    <ul class="nearby-list">{nearby}</ul>
+    <a class="btn btn-ghost" href="{url('areas/index.html', p)}">All service areas</a>
+  </div>
+  <div class="aside-card aside-card-light">
+    <h3>Book a visit in {E(c['name'])}</h3>
+    <p>Tell us the appliance, brand and symptom. We'll call back with a window.</p>
+    {phone_link(p, "btn btn-dark btn-block")}
+    <a class="aside-link" href="{url('contact.html', p)}">Request a callback &rarr;</a>
+  </div>
+</div></section>
+
+{faq_block(faqs, p)}
+{cta_band(p, f"Appliance down in {E(c['name'])}? Call EZ FIX.")}
+"""
+    write(path, page(
+        path,
+        f"Appliance Repair in {c['name']}, GA | EZ FIX",
+        f"Appliance repair in {c['name']}, GA ({c['zips']}). Refrigerators, washers, dryers, ovens and dishwashers. ${BUSINESS['fee']} diagnostic, 90-day warranty. Same-day when the route allows.",
+        body,
+        faqs=faqs,
+        crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"), (f"{c['name']}, GA", None)],
+        active="areas",
+    ), "0.7")
+
+
+def combo_page(s: dict, c: dict) -> None:
+    p = ""
+    path = f"{s['slug']}-repair-{c['slug']}-ga.html"
+    faqs = [(q.format(service=s["lower"], city=c["name"]), a.format(service=s["lower"], city=c["name"])) for q, a in COMBO_FAQ_TEMPLATE]
+    nearby = "".join(
+        f'<li><a href="{url(f"{s["slug"]}-repair-{CITY[n]["slug"]}-ga.html", p)}">{E(s["name"])} repair in {E(CITY[n]["name"])}</a></li>'
+        for n in NEARBY[c["slug"]]
+    )
+    other_svcs = "".join(
+        f'<a class="svc-row" href="{url(f"{o["slug"]}-repair-{c["slug"]}-ga.html", p)}"><span>{E(o["name"])} repair</span><span class="area-arrow">&rarr;</span></a>'
+        for o in SERVICES if o["slug"] != s["slug"]
+    )
+    tier_line = (f"Most {c['name']} visits get same-day slots when you call before noon."
+                 if c["tier"] == "core" else
+                 f"We run {c['name']} on the regular route — most calls land same-day or the next morning.")
+    body = page_hero(
+        f"{c['name']}, GA",
+        f"{E(s['name'])} repair in {E(c['name'])}, GA",
+        f"{E(s['blurb'])} {tier_line} Diagnostic ${BUSINESS['fee']}, credited toward the repair when you approve it.",
+        chips=[f"ZIP {E(c['zips'])}", "Same-day when the route allows", "90-day parts & labor warranty"],
+        crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"),
+                (f"{c['name']}, GA", f"areas/{c['slug']}-ga.html"), (f"{s['name']} repair", None)],
+        aside=dispatch_card(p),
+    ) + f"""
+<section class="section"><div class="wrap page-grid">
+  <div class="prose">
+    <h2>{E(s['name'])} repair for {E(c['name'])} households</h2>
+    <p>A {E(s['lower'])} that fails in {E(c['name'])} fails the same way it does anywhere else — the difference is how fast someone can get to it. {E(c['name'])} sits inside our {BUSINESS['radius']}-mile radius from Dacula, with no trip charge added to the diagnostic.</p>
+    <p>{E(s['intro'])}</p>
+    <h2>Symptoms we fix in {E(c['name'])}</h2>
+    {symptom_list(s['symptoms'], limit=8)}
+    <h2>Brands we service in {E(c['name'])}</h2>
+    <p>Parts for the major US brands ride on the van or come from a local supplier. Brand pages list the specific failures we see most.</p>
+    {brand_chips(p)}
+    <h2>What the visit costs</h2>
+    <p>The ${BUSINESS['fee']} diagnostic covers travel inside the radius, a full diagnosis and a written estimate. Approve the repair and the fee is credited; decline it and the ${BUSINESS['fee']} is all you owe.</p>
+    <h2>Other repairs in {E(c['name'])}</h2>
+    <div class="svc-table svc-table-compact">{other_svcs}</div>
+  </div>
+  <aside class="aside">
+    {price_card(p)}
+    <div class="aside-card">
+      <h3>{E(s['name'])} down in {E(c['name'])}?</h3>
+      <p>{BUSINESS['hours']}. Call for the fastest response — the form is for callbacks.</p>
+      {phone_link(p, "btn btn-dark btn-block")}
+      <a class="aside-link" href="{url('contact.html', p)}">Request a callback &rarr;</a>
+    </div>
+  </aside>
+</div></section>
+
+{process_block(p)}
+
+<section class="section section-alt"><div class="wrap split">
+  <div class="prose">
+    <span class="eyebrow">Nearby</span>
+    <h2>{E(s['name'])} repair around {E(c['name'])}</h2>
+    <p>Same service, same pricing, one town over.</p>
+    <ul class="nearby-list">{nearby}</ul>
+  </div>
+  <div>
+    <div class="aside-card aside-card-light">
+      <h3>Not sure it's worth repairing?</h3>
+      <p>We'll compare the repair against a comparable new unit and tell you which way the numbers point — before you spend.</p>
+      <a class="aside-link" href="{url('index.html', p)}#pricing">How pricing works &rarr;</a>
+    </div>
+  </div>
+</div></section>
+
+{faq_block(faqs, p, heading=f"{E(s['name'])} repair in {E(c['name'])}: the short answers")}
+{cta_band(p, f"{E(s['name'])} repair in {E(c['name'])} — call EZ FIX.")}
+"""
+    write(path, page(
+        path,
+        f"{s['name']} Repair in {c['name']}, GA | Same-Day Service | EZ FIX",
+        f"{s['name']} repair in {c['name']}, GA. {s['blurb']} ${BUSINESS['fee']} diagnostic credited to the repair, 90-day warranty, same-day when the route allows.",
+        body,
+        faqs=faqs,
+        crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"),
+                (f"{c['name']}, GA", f"areas/{c['slug']}-ga.html"), (f"{s['name']} repair", None)],
+        active="areas",
+    ), "0.6")
+
+
+def contact_page() -> None:
+    p = ""
+    body = page_hero(
+        "Contact",
+        "Book a service call",
+        f"Call {BUSINESS['phone_display']} for the fastest response, or send the form and we'll call back with a window. {BUSINESS['hours']}.",
+        chips=["Licensed & insured", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
+        crumbs=[("Home", "index.html"), ("Contact", None)],
+    ) + f"""
+<section class="section"><div class="wrap page-grid">
+  <div class="prose">
+    <h2>Have this ready when you call</h2>
+    <p>The model number is on a sticker inside the refrigerator door, behind the washer's lid, or on the dryer door frame. A photo of the rating plate saves a trip.</p>
+    <ul class="tick-list tick-list-lg">
+      <li>Appliance type and brand</li>
+      <li>Model number if you can find it</li>
+      <li>What it's doing — noise, leak, error code, no heat</li>
+      <li>Your ZIP code and the best callback number</li>
+    </ul>
+    <h2>What happens next</h2>
+    <p>We give you an arrival window, call before heading over, and diagnose in front of you. You get a written price before any work starts. Approve it and the ${BUSINESS['fee']} diagnostic is credited to the repair.</p>
+    <h2>Service area</h2>
+    <p>Dacula, Lawrenceville, Buford, Suwanee, Sugar Hill, Snellville, Grayson, Loganville, Lilburn, Norcross, Duluth, Auburn, Braselton, Hoschton, Winder and Johns Creek — roughly a {BUSINESS['radius']}-mile radius from Dacula.</p>
+    <p><a href="{url('areas/index.html', p)}">See all service areas &rarr;</a></p>
+    <h2>Email</h2>
+    <p>For photos, model plates or warranty paperwork: <a href="mailto:{BUSINESS['email']}">{BUSINESS['email']}</a>. For scheduling, call — email is slower.</p>
+  </div>
+  <aside class="aside">
+    <div class="aside-card aside-card-dark">
+      <h3>Request a callback</h3>
+      <p>Same-day slots go fast. This form is for callbacks; the phone is faster.</p>
+      {booking_form(p)}
+    </div>
+    <div class="aside-card">
+      <h3>Call directly</h3>
+      <a class="big-phone" href="tel:{BUSINESS['phone_href']}">{BUSINESS['phone_display']}</a>
+      <p>{BUSINESS['hours']}<br>Dacula, GA {BUSINESS['zip']}</p>
+    </div>
+  </aside>
+</div></section>
+{cta_band(p)}
+"""
+    write("contact.html", page(
+        "contact.html",
+        "Contact | Book Appliance Repair in Dacula, GA | EZ FIX",
+        f"Book appliance repair in Dacula, GA. Call {BUSINESS['phone_display']} or request a callback. {BUSINESS['hours']}. ${BUSINESS['fee']} diagnostic, 90-day warranty.",
+        body, crumbs=[("Home", "index.html"), ("Contact", None)], active="contact"
+    ), "0.8")
+
+
+def not_found() -> None:
+    p = ""
+    body = page_hero(
+        "404", "That page isn't on the route.",
+        "The link is broken or the page moved. The appliances are still here — start from the services list or call us.",
+        chips=[BUSINESS["phone_display"]],
+        crumbs=[("Home", "index.html"), ("Not found", None)],
+    ) + f"""<section class="section"><div class="wrap">
+  <p><a class="btn btn-primary" href="{url('index.html', p)}">Back to home</a>
+  <a class="btn btn-ghost" href="{url('services/index.html', p)}">All services</a></p>
+</div></section>"""
+    (ROOT / "404.html").write_text(page("404.html", "Page not found | EZ FIX Appliance Repair",
+                                        "Page not found.", body), encoding="utf-8")
+
+
+def sitemap() -> None:
+    rows = []
+    for path, priority in PAGES:
+        loc = SITE_URL + "/" + ("" if path == "index.html" else path)
+        rows.append(f"  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod><priority>{priority}</priority></url>")
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + "\n".join(rows) + "\n</urlset>\n")
+    (ROOT / "sitemap.xml").write_text(xml, encoding="utf-8")
+    (ROOT / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+
+
+def main() -> None:
+    PAGES.clear()
+    home_page()
+    services_hub()
+    for s in SERVICES:
+        service_page(s)
+    brands_hub()
+    for b in BRANDS:
+        brand_page(b)
+    areas_hub()
+    for c in CITIES:
+        city_page(c)
+    for c in CITIES:
+        for s in SERVICES:
+            combo_page(s, c)
+    contact_page()
+    not_found()
+    sitemap()
+    print(f"Built {len(PAGES)} pages + 404 + sitemap")
+
+
+if __name__ == "__main__":
+    main()
