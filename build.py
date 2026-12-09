@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SITE_URL = "https://merca1st.github.io/ezfix-website"
+SITE_URL = "https://ezfixpro.net"
 TODAY = date.today().isoformat()
 
 E = lambda s: html.escape(str(s), quote=True)
@@ -246,6 +246,44 @@ BRANDS = [
     },
 ]
 
+SERVICE_ICONS = {
+    "refrigerator": "refrigerator",
+    "washer": "washer",
+    "dryer": "dryer",
+    "oven-stove": "oven-range",
+    "dishwasher": "dishwasher",
+}
+
+ICON_LABELS = {
+    "refrigerator": "Refrigerator",
+    "freezer": "Freezer",
+    "washer": "Washer",
+    "dryer": "Dryer",
+    "oven-range": "Range",
+    "cooktop": "Cooktop",
+    "dishwasher": "Dishwasher",
+    "microwave": "Microwave",
+    "range-hood": "Range hood",
+    "coffee-machine": "Coffee machine",
+    "toaster": "Toaster",
+    "blender": "Blender",
+}
+
+# Icons on a brand page mirror the machines its copy already names.
+BRAND_ICONS = {
+    "samsung": ["refrigerator", "washer", "dryer", "oven-range", "dishwasher"],
+    "lg": ["refrigerator", "washer", "dryer", "oven-range", "dishwasher"],
+    "whirlpool": ["refrigerator", "washer", "dryer", "oven-range", "dishwasher"],
+    "ge": ["refrigerator", "oven-range", "cooktop", "dishwasher", "washer"],
+    "kitchenaid": ["dishwasher", "oven-range", "refrigerator"],
+    "sub-zero": ["refrigerator", "freezer"],
+    "viking": ["oven-range", "cooktop", "range-hood", "refrigerator"],
+    "bosch": ["dishwasher", "washer", "dryer", "oven-range", "cooktop"],
+}
+
+# Machines outside the five core services, shown as a "call and ask" strip.
+OTHER_ICONS = ["freezer", "cooktop", "range-hood", "microwave", "coffee-machine", "toaster", "blender"]
+
 CITIES = [
     {"slug": "dacula", "name": "Dacula", "county": "Gwinnett", "zips": "30019", "tier": "core",
      "note": "Our home base — if we're not on a call, we're minutes away."},
@@ -332,6 +370,16 @@ PHONE_ICON = (
     'A2 2 0 0 1 22 16.92z"/></svg>'
 )
 
+SPRITE = (ROOT / "assets/icons/appliance-icons.svg").read_text(encoding="utf-8").strip()
+
+
+def icon(name: str, cls: str = "ic") -> str:
+    return (
+        f'<svg class="{cls}" width="24" height="24" aria-hidden="true" focusable="false">'
+        f'<use href="#icon-{name}"></use></svg>'
+    )
+
+
 
 def head(path: str, title: str, desc: str, schemas: list) -> str:
     p = prefix_for(path)
@@ -364,6 +412,7 @@ def head(path: str, title: str, desc: str, schemas: list) -> str:
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+{SPRITE}
 """
 
 
@@ -403,7 +452,8 @@ def header(p: str, active: str = "") -> str:
 
 def footer(p: str) -> str:
     services = "".join(
-        f'<li><a href="{url("services/" + s["slug"] + "-repair.html", p)}">{E(s["name"])} repair</a></li>'
+        f'<li><a class="footer-repair" href="{url("services/" + s["slug"] + "-repair.html", p)}">'
+        f'{icon(SERVICE_ICONS[s["slug"]], "ic ic-footer")}<span>{E(s["name"])} repair</span></a></li>'
         for s in SERVICES
     )
     areas = "".join(
@@ -550,20 +600,30 @@ def county_label(c: dict) -> str:
 
 
 def page_hero(eyebrow: str, h1: str, lede: str, chips: list = None,
-              crumbs: list = None, p: str = "", aside: str = "") -> str:
+              crumbs: list = None, p: str = "", aside: str = "",
+              icon_name: str = "", icons: list = None) -> str:
     chip_html = ""
     if chips:
         chip_html = '<ul class="chip-row">' + "".join(f"<li>{E(c)}</li>" for c in chips) + "</ul>"
+    icon_html = ""
+    if icon_name:
+        icon_html = f'<span class="hero-icon">{icon(icon_name)}</span>'
+    icons_html = ""
+    if icons:
+        icons_html = '<ul class="icon-row">' + "".join(
+            f'<li>{icon(i)}<span>{E(ICON_LABELS[i])}</span></li>' for i in icons
+        ) + "</ul>"
     crumb_html = crumbs_html(crumbs, p) if crumbs else ""
     if aside:
         inner = f"""<div class="page-hero-grid">
-      <div>{crumb_html}<span class="eyebrow">{E(eyebrow)}</span><h1>{h1}</h1><p class="lede">{lede}</p>{chip_html}</div>
+      <div>{crumb_html}{icon_html}<span class="eyebrow">{E(eyebrow)}</span><h1>{h1}</h1><p class="lede">{lede}</p>{icons_html}{chip_html}</div>
       {aside}
     </div>"""
     else:
-        inner = f"""{crumb_html}<span class="eyebrow">{E(eyebrow)}</span>
+        inner = f"""{crumb_html}{icon_html}<span class="eyebrow">{E(eyebrow)}</span>
       <h1>{h1}</h1>
       <p class="lede">{lede}</p>
+      {icons_html}
       {chip_html}"""
     return f'<section class="page-hero"><div class="wrap">{inner}</div></section>'
 
@@ -620,6 +680,7 @@ def dispatch_card(p: str) -> str:
 def service_card(s: dict, p: str, featured: bool = False, index: int = 1) -> str:
     syms = "".join(f"<li>{E(x)}</li>" for x in s["symptoms"][:3])
     return f"""<a class="service-card{' is-featured' if featured else ''}" href="{url('services/' + s['slug'] + '-repair.html', p)}">
+  <span class="card-icon">{icon(SERVICE_ICONS[s["slug"]], "ic ic-card")}</span>
   <span class="card-index">{index:02d}</span>
   <h3>{E(s["name"])} repair</h3>
   <p class="card-note">{E(s["blurb"])}</p>
@@ -900,12 +961,16 @@ def services_hub() -> None:
     cards = ""
     for i, s in enumerate(SERVICES):
         cards += f"""<a class="hub-card" href="{url('services/' + s['slug'] + '-repair.html', p)}">
+  <span class="card-icon">{icon(SERVICE_ICONS[s["slug"]], "ic ic-card")}</span>
   <span class="card-index">{i+1:02d}</span>
   <h2>{E(s['name'])} repair</h2>
   <p>{E(s['blurb'])}</p>
   <ul class="card-symptoms">{"".join(f"<li>{E(x)}</li>" for x in s["symptoms"][:4])}</ul>
   <span class="card-link">View {E(s['lower'])} repair &rarr;</span>
 </a>"""
+    other_items = "".join(
+        f'<li>{icon(i, "ic ic-wall")}<span>{E(ICON_LABELS[i])}</span></li>' for i in OTHER_ICONS
+    ) + f"""<li class="wall-cta"><span>Not on the list?</span><a href="tel:{BUSINESS["phone_href"]}">Call {BUSINESS["phone_display"]}</a></li>"""
     body = page_hero(
         "Services", "Appliance repair services",
         "Five appliance categories, each with the symptoms we're called for most, the brands we service and the price before work starts.",
@@ -914,6 +979,13 @@ def services_hub() -> None:
         p=p,
     ) + f"""<section class="section"><div class="wrap">
   <div class="hub-grid">{cards}</div>
+</div></section>
+<section class="section section-alt"><div class="wrap">
+  <div class="section-head">
+    <div><span class="eyebrow">Beyond the five</span><h2>If it plugs in, ask.</h2></div>
+    <p class="lede">Freezers, cooktops, range hoods, microwaves and countertop machines are the questions we get most. Not every model is a job we take — call with the make and we'll tell you straight before you book.</p>
+  </div>
+  <ul class="appliance-wall">{other_items}</ul>
 </div></section>
 {cta_band(p)}"""
     write("services/index.html", page(
@@ -939,6 +1011,7 @@ def service_page(s: dict) -> None:
         chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "Licensed & insured"],
         crumbs=[("Home", "index.html"), ("Services", "services/index.html"), (f"{s['name']} repair", None)],
         aside=dispatch_card(p),
+        icon_name=SERVICE_ICONS[s["slug"]],
         p=p,
     ) + f"""
 <section class="section"><div class="wrap page-grid">
@@ -1025,6 +1098,7 @@ def brand_page(b: dict) -> None:
         chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
         crumbs=[("Home", "index.html"), ("Brands", "brands/index.html"), (f"{b['name']} repair", None)],
         aside=dispatch_card(p),
+        icons=BRAND_ICONS[b["slug"]],
         p=p,
     ) + f"""
 <section class="section"><div class="wrap page-grid">

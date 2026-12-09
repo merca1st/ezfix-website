@@ -1179,3 +1179,102 @@ p:last-child { margin-bottom: 0; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------- appliance icons */
+
+.ic { display: block; width: 24px; height: 24px; flex: none; }
+.ic-card { width: 26px; height: 26px; }
+.ic-footer { width: 16px; height: 16px; }
+.ic-wall { width: 30px; height: 30px; }
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--orange);
+}
+.is-featured .card-icon {
+  background: #1b1f25;
+  border-color: var(--line-dark);
+  color: var(--orange-bright);
+}
+.service-card .card-index { position: absolute; top: 30px; right: 26px; }
+.hub-card { position: relative; }
+.hub-card .card-icon { margin-bottom: 14px; }
+.hub-card .card-index { position: absolute; top: 30px; right: 26px; }
+
+.hero-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--white);
+  color: var(--orange);
+}
+.hero-icon .ic { width: 30px; height: 30px; }
+
+.icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+}
+.icon-row li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1;
+}
+.icon-row .ic { width: 18px; height: 18px; color: var(--orange); }
+
+.appliance-wall {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.appliance-wall li {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--white);
+  font-size: 14px;
+  color: var(--ink);
+}
+.appliance-wall .ic { color: var(--orange); }
+.appliance-wall .wall-cta { justify-content: space-between; background: var(--paper); }
+.wall-cta span { font-size: 13px; color: var(--muted); }
+.wall-cta a { font-weight: 600; color: var(--orange-dark); text-decoration: none; }
+.wall-cta a:hover { color: var(--ink); }
+
+.footer-repair { display: inline-flex; align-items: center; gap: 9px; }
+.footer-repair .ic { color: var(--orange-bright); }
+.footer-repair:hover .ic { color: var(--orange-soft); }
+
+@media (max-width: 900px) {
+  .appliance-wall { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .appliance-wall { grid-template-columns: repeat(2, 1fr); }
+  .icon-row li { font-size: 12px; }
+}
