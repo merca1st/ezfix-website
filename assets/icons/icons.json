@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "refrigerator",
+    "label": "Refrigerator",
+    "file": "refrigerator.svg",
+    "sprite": "icon-refrigerator"
+  },
+  {
+    "slug": "freezer",
+    "label": "Freezer",
+    "file": "freezer.svg",
+    "sprite": "icon-freezer"
+  },
+  {
+    "slug": "washer",
+    "label": "Washer",
+    "file": "washer.svg",
+    "sprite": "icon-washer"
+  },
+  {
+    "slug": "dryer",
+    "label": "Dryer",
+    "file": "dryer.svg",
+    "sprite": "icon-dryer"
+  },
+  {
+    "slug": "oven-range",
+    "label": "Oven & Range",
+    "file": "oven-range.svg",
+    "sprite": "icon-oven-range"
+  },
+  {
+    "slug": "cooktop",
+    "label": "Cooktop",
+    "file": "cooktop.svg",
+    "sprite": "icon-cooktop"
+  },
+  {
+    "slug": "dishwasher",
+    "label": "Dishwasher",
+    "file": "dishwasher.svg",
+    "sprite": "icon-dishwasher"
+  },
+  {
+    "slug": "microwave",
+    "label": "Microwave",
+    "file": "microwave.svg",
+    "sprite": "icon-microwave"
+  },
+  {
+    "slug": "range-hood",
+    "label": "Range Hood",
+    "file": "range-hood.svg",
+    "sprite": "icon-range-hood"
+  },
+  {
+    "slug": "coffee-machine",
+    "label": "Coffee Machine",
+    "file": "coffee-machine.svg",
+    "sprite": "icon-coffee-machine"
+  },
+  {
+    "slug": "toaster",
+    "label": "Toaster",
+    "file": "toaster.svg",
+    "sprite": "icon-toaster"
+  },
+  {
+    "slug": "blender",
+    "label": "Blender",
+    "file": "blender.svg",
+    "sprite": "icon-blender"
+  }
+]

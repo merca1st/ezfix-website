@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" role="img" aria-labelledby="title-blender">
+  <title id="title-blender">Blender</title>
+  <path d="M8 3h8l-1.2 8H9.2L8 3z"/>
+  <rect x="7" y="11" width="10" height="6" rx="1.5"/>
+  <path d="M10 14h4"/>
+  <path d="M9 17v2.5M15 17v2.5"/>
+  <path d="M12 2v1"/>
+</svg>

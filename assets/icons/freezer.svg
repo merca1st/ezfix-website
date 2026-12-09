@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" role="img" aria-labelledby="title-freezer">
+  <title id="title-freezer">Freezer</title>
+  <rect x="2.75" y="7" width="18.5" height="12" rx="2"/>
+  <path d="M2.75 10.25h18.5"/>
+  <path d="M18.2 8.6v1.3"/>
+  <path d="M7.5 13.5v3M6.2 14.25l2.6 1.5M8.8 14.25l-2.6 1.5"/>
+</svg>

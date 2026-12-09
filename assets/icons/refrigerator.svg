@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" role="img" aria-labelledby="title-refrigerator">
+  <title id="title-refrigerator">Refrigerator</title>
+  <rect x="6" y="2.75" width="12" height="18.5" rx="1.6"/>
+  <path d="M6 10.5h12"/>
+  <path d="M15.4 5.8v2.4M15.4 13v2.4"/>
+  <path d="M8.6 21.25v1.25M15.4 21.25v1.25"/>
+</svg>
