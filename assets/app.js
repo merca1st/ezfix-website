@@ -1,4 +1,4 @@
-// EZ FIX site behaviour: mobile nav, sticky header state, demo form validation.
+// EZ FIX site behaviour: mobile nav, sticky header state, lead form submit.
 (function () {
   "use strict";
 
@@ -42,8 +42,11 @@
     }
   }
 
-  document.querySelectorAll("form[data-demo-form]").forEach(function (form) {
+  document.querySelectorAll("form[data-lead-form]").forEach(function (form) {
     var status = form.querySelector(".form-status");
+    var button = form.querySelector('button[type="submit"]');
+    var defaultLabel = button ? button.textContent : "";
+    var openedAt = Date.now();
 
     form.addEventListener("input", function (event) {
       if (event.target.matches("input, select, textarea")) {
@@ -79,12 +82,51 @@
         return;
       }
 
-      // BACKEND HOOK: replace this block with a fetch() POST to the booking
-      // endpoint, then swap the message for a real confirmation.
       if (status) {
-        status.textContent = "Demo build — this request was not sent. Call (404) 918-7021 to book the visit.";
+        status.className = "form-status";
+        status.textContent = "Sending…";
       }
-      form.reset();
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Sending…";
+      }
+
+      fetch(form.getAttribute("action"), {
+        method: "POST",
+        body: new FormData(form),
+        headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" }
+      })
+        .then(function (response) {
+          return response.json().catch(function () {
+            return { ok: false };
+          });
+        })
+        .then(function (payload) {
+          if (!payload || !payload.ok) {
+            throw new Error((payload && payload.message) || "send failed");
+          }
+          if (status) {
+            status.className = "form-status is-ok";
+            status.textContent = payload.message || "Thanks — we will call you back shortly.";
+          }
+          form.reset();
+        })
+        .catch(function () {
+          if (status) {
+            status.className = "form-status is-bad";
+            status.textContent = "The request did not go through. Please call (404) 918-7021, or try again in a minute.";
+          }
+        })
+        .then(function () {
+          if (button) {
+            button.disabled = false;
+            button.textContent = defaultLabel;
+          }
+        });
     });
+
+    // A form filled and submitted within a second was almost certainly a bot;
+    // let the honeypot in send.php take the hit instead of nagging real users.
+    form.dataset.openedAt = String(openedAt);
   });
 })();

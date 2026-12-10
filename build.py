@@ -646,9 +646,11 @@ def price_card(p: str, compact: bool = False) -> str:
 def booking_form(p: str) -> str:
     service_opts = "".join(f'<option value="{s["slug"]}">{E(s["name"])}</option>' for s in SERVICES)
     brand_opts = "".join(f'<option value="{b["slug"]}">{E(b["name"])}</option>' for b in BRANDS)
-    return f"""<form class="call-form" data-demo-form novalidate>
-  <!-- BACKEND HOOK: POST this form to the booking endpoint (Formspree, Netlify form,
-       or a serverless handler) and remove the demo notice in assets/app.js. -->
+    return f"""<form class="call-form" method="post" action="https://ezfixpro.net/send.php" data-lead-form novalidate>
+  <div class="hp" aria-hidden="true">
+    <label>Company<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+  </div>
+  <input type="hidden" name="page" value="{E(p or 'index.html')}">
   <div class="field-row">
     <label>Name<input name="name" type="text" autocomplete="name" required></label>
     <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>

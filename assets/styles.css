@@ -394,6 +394,11 @@ textarea:focus-visible {
   line-height: 1.45;
   color: #ffb59c;
 }
+.form-status.is-ok { color: #9fe0bb; }
+.form-status.is-bad { color: #ffb59c; }
+
+/* honeypot for bots: hidden from people and from the tab order */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------------------------------------------------------- sections */
 

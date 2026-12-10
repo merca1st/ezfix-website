@@ -162,9 +162,11 @@
       <aside class="dispatch">
   <h2>Request a service call</h2>
   <p class="dispatch-sub">Same-day slots go fast. Call for the fastest response — the form is for callbacks.</p>
-  <form class="call-form" data-demo-form novalidate>
-  <!-- BACKEND HOOK: POST this form to the booking endpoint (Formspree, Netlify form,
-       or a serverless handler) and remove the demo notice in assets/app.js. -->
+  <form class="call-form" method="post" action="https://ezfixpro.net/send.php" data-lead-form novalidate>
+  <div class="hp" aria-hidden="true">
+    <label>Company<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+  </div>
+  <input type="hidden" name="page" value="../">
   <div class="field-row">
     <label>Name<input name="name" type="text" autocomplete="name" required></label>
     <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
