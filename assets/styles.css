@@ -27,10 +27,11 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--body);
@@ -43,7 +44,7 @@ body {
 img, svg { max-width: 100%; }
 a { color: inherit; }
 
-::selection { background: var(--orange); color: #fff; }
+::selection { background: var(--orange); color: var(--white); }
 
 h1, h2, h3, h4 {
   font-family: var(--display);
@@ -77,9 +78,14 @@ p:last-child { margin-bottom: 0; }
 }
 .skip:focus { left: 12px; top: 12px; }
 
-:focus-visible {
-  outline: 2px solid var(--orange);
-  outline-offset: 3px;
+:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------- buttons */
@@ -104,7 +110,7 @@ p:last-child { margin-bottom: 0; }
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: translateY(0); }
 
-.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary { background: var(--orange); color: var(--white); }
 .btn-primary:hover { background: var(--orange-dark); }
 
 .btn-dark { background: var(--ink); color: var(--paper); }
@@ -113,8 +119,8 @@ p:last-child { margin-bottom: 0; }
 .btn-ghost { border-color: rgba(21, 23, 27, 0.55); color: var(--ink); background: transparent; }
 .btn-ghost:hover { border-color: var(--ink); background: rgba(21, 23, 27, 0.05); }
 
-.btn-ghost-dark { border-color: rgba(255, 255, 255, 0.65); color: #fff; background: transparent; }
-.btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
+.btn-ghost-dark { border-color: rgba(255, 255, 255, 0.65); color: var(--white); background: transparent; }
+.btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--white); }
 
 .btn-lg { min-height: 56px; padding: 16px 28px; font-size: 16px; }
 .btn-block { width: 100%; }
@@ -174,7 +180,7 @@ p:last-child { margin-bottom: 0; }
   display: grid;
   place-items: center;
   background: var(--orange);
-  color: #fff;
+  color: var(--white);
   font-family: var(--display);
   font-weight: 700;
   font-size: 19px;
@@ -221,7 +227,7 @@ p:last-child { margin-bottom: 0; }
   gap: 9px;
   padding: 12px 18px;
   background: var(--orange);
-  color: #fff;
+  color: var(--white);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
@@ -327,7 +333,7 @@ p:last-child { margin-bottom: 0; }
   border: 1px solid #2b3037;
   box-shadow: 10px 10px 0 rgba(194, 65, 12, 0.18);
 }
-.dispatch h2 { color: #fff; font-size: 26px; margin: 0 0 6px; }
+.dispatch h2 { color: var(--white); font-size: 26px; margin: 0 0 6px; }
 .dispatch-sub { font-size: 13.5px; line-height: 1.5; margin-bottom: 20px; }
 .dispatch-alt {
   margin: 16px 0 0;
@@ -335,7 +341,7 @@ p:last-child { margin-bottom: 0; }
   border-top: 1px solid var(--line-dark);
   padding-top: 14px;
 }
-.dispatch-alt a { color: #fff; text-decoration: none; border-bottom: 1px solid var(--orange-bright); }
+.dispatch-alt a { color: var(--white); text-decoration: none; border-bottom: 1px solid var(--orange-bright); }
 
 .call-form label {
   display: block;
@@ -369,13 +375,11 @@ p:last-child { margin-bottom: 0; }
   background-repeat: no-repeat;
   padding-right: 34px;
 }
-.call-form select option { background: #fff; color: var(--ink); }
-.call-form input:focus,
-.call-form select:focus,
-.call-form textarea:focus {
-  outline: none;
-  border-color: var(--orange);
-  box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.28);
+.call-form select option { background: var(--white); color: var(--ink); }
+.call-form input:focus-visible,
+.call-form select:focus-visible,
+.call-form textarea:focus-visible {
+  outline-color: var(--orange-bright);
 }
 .call-form [aria-invalid="true"] { border-color: #ff8a65; }
 .field-row {
@@ -531,6 +535,7 @@ p:last-child { margin-bottom: 0; }
   font-family: var(--display);
   font-size: 76px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 0.9;
   margin: 8px 0 6px;
 }
@@ -739,7 +744,7 @@ p:last-child { margin-bottom: 0; }
 
 .cta-band {
   background: var(--orange);
-  color: #fff;
+  color: var(--white);
   padding: 64px 0;
 }
 .cta-inner {
@@ -749,12 +754,12 @@ p:last-child { margin-bottom: 0; }
   gap: 48px;
 }
 .cta-band .eyebrow { color: rgba(255, 255, 255, 0.85); }
-.cta-band .eyebrow::before { background: #fff; }
-.cta-band h2 { color: #fff; margin: 10px 0 8px; font-size: clamp(30px, 3.4vw, 44px); }
+.cta-band .eyebrow::before { background: var(--white); }
+.cta-band h2 { color: var(--white); margin: 10px 0 8px; font-size: clamp(30px, 3.4vw, 44px); }
 .cta-band p { color: rgba(255, 255, 255, 0.88); font-size: 15.5px; margin: 0; max-width: 48ch; }
 .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; flex: 0 0 auto; }
-.cta-band .btn-dark { background: var(--ink); color: #fff; }
-.cta-band .btn-dark:hover { background: #000; }
+.cta-band .btn-dark { background: var(--ink); color: var(--white); }
+.cta-band .btn-dark:hover { background: var(--ink); }
 
 /* ---------------------------------------------------------- inner page hero */
 
@@ -854,7 +859,7 @@ p:last-child { margin-bottom: 0; }
   text-underline-offset: 3px;
 }
 .aside-card-dark { background: var(--ink); border-color: var(--ink); color: var(--muted-light); }
-.aside-card-dark h3 { color: #fff; }
+.aside-card-dark h3 { color: var(--white); }
 .aside-card-dark p { color: var(--muted-light); }
 .aside-card-light { background: var(--white); }
 .big-phone {
@@ -1000,7 +1005,7 @@ p:last-child { margin-bottom: 0; }
   color: #c9c3b4;
   text-decoration: none;
 }
-.site-footer li a:hover { color: #fff; }
+.site-footer li a:hover { color: var(--white); }
 .footer-phone {
   display: inline-block;
   font-family: var(--display);
@@ -1022,7 +1027,7 @@ p:last-child { margin-bottom: 0; }
   color: var(--orange-bright);
   text-decoration: none;
 }
-.footer-cta:hover { color: #fff; }
+.footer-cta:hover { color: var(--white); }
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -1058,7 +1063,7 @@ p:last-child { margin-bottom: 0; }
   font-weight: 600;
   text-decoration: none;
 }
-.mc-call { background: var(--orange); color: #fff; }
+.mc-call { background: var(--orange); color: var(--white); }
 .mc-book { color: var(--paper); }
 
 /* ---------------------------------------------------------- responsive */
