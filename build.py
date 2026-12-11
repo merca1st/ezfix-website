@@ -33,6 +33,16 @@ try:
 except Exception:  # noqa: BLE001
     PROFILE_URL, RATING, COUNT, REVIEWS = "", "", 0, []
 
+# Long-form brand copy (three paragraphs, error codes and two extra FAQs per
+# brand) lives in content/brand_pages.py, written separately from this
+# generator. Same deal as local_pages: the build must run when the module is
+# absent or half written, so a brand with no module entry falls back to its
+# inline tagline/intro/issues and the extra sections are not rendered.
+try:
+    from content.brand_pages import BRAND_CONTENT
+except Exception:  # noqa: BLE001 - optional at build time
+    BRAND_CONTENT = {}
+
 BUSINESS = {
     "name": "EZ FIX Appliance Repair",
     "legal": "EZ FIX LLC",
@@ -258,7 +268,68 @@ BRANDS = [
             "Oven or cooktop element failure",
         ],
     },
+    # Added after the first eight: the copy for these lives in
+    # content/brand_pages.py (BRAND_CONTENT) and is merged in by brand_text().
+    {"slug": "amana", "name": "Amana"},
+    {"slug": "maytag", "name": "Maytag"},
+    {"slug": "jennair", "name": "JennAir"},
+    {"slug": "hotpoint", "name": "Hotpoint"},
+    {"slug": "frigidaire", "name": "Frigidaire"},
+    {"slug": "haier", "name": "Haier"},
+    {"slug": "electrolux", "name": "Electrolux"},
+    {"slug": "speed-queen", "name": "Speed Queen"},
+    {"slug": "fisher-paykel", "name": "Fisher & Paykel"},
+    {"slug": "wolf", "name": "Wolf"},
+    {"slug": "thermador", "name": "Thermador"},
+    {"slug": "ge-monogram", "name": "GE Monogram"},
 ]
+
+
+def brand_text(b: dict) -> dict:
+    """Merged copy for one brand.
+
+    Module prose wins when content/brand_pages.py has an entry; otherwise the
+    brand's own inline tagline/intro/issues are used and the module-only
+    sections (paragraphs, error codes, extra FAQs) come back empty.
+    """
+    c = BRAND_CONTENT.get(b["slug"]) or {}
+    merged = dict(b)
+    for key in ("tagline", "intro", "issues"):
+        if c.get(key):
+            merged[key] = c[key]
+    merged["tagline"] = merged.get("tagline") or ""
+    merged["intro"] = merged.get("intro") or ""
+    merged["issues"] = merged.get("issues") or []
+    merged["paras"] = c.get("paras") or []
+    merged["codes"] = c.get("codes") or []
+    merged["faq"] = c.get("faq") or []
+    return merged
+
+
+def brand_ready(b: dict) -> bool:
+    t = brand_text(b)
+    return bool(t["tagline"] and t["intro"] and t["issues"])
+
+
+_READY_BRANDS = None
+
+
+def live_brands() -> list:
+    """BRANDS entries with copy to render.
+
+    The 12 brands added for the brand-content pass have no inline text: until
+    content/brand_pages.py provides it they are skipped (with a warning) so the
+    build neither crashes nor emits empty pages that nothing links to.
+    """
+    global _READY_BRANDS
+    if _READY_BRANDS is None:
+        _READY_BRANDS = [b for b in BRANDS if brand_ready(b)]
+        missing = [b["slug"] for b in BRANDS if b not in _READY_BRANDS]
+        if missing:
+            print(f"WARNING: no brand copy for {', '.join(missing)} — skipped; "
+                  f"content/brand_pages.py is missing or incomplete")
+    return _READY_BRANDS
+
 
 SERVICE_ICONS = {
     "refrigerator": "refrigerator",
@@ -293,6 +364,43 @@ BRAND_ICONS = {
     "sub-zero": ["refrigerator", "freezer"],
     "viking": ["oven-range", "cooktop", "range-hood", "refrigerator"],
     "bosch": ["dishwasher", "washer", "dryer", "oven-range", "cooktop"],
+    "amana": ["refrigerator", "freezer", "washer", "dryer", "oven-range"],
+    "maytag": ["washer", "dryer", "dishwasher", "refrigerator", "oven-range"],
+    "jennair": ["refrigerator", "oven-range", "cooktop", "dishwasher", "range-hood"],
+    "hotpoint": ["refrigerator", "oven-range", "washer", "dryer", "dishwasher"],
+    "frigidaire": ["refrigerator", "freezer", "washer", "dryer", "oven-range"],
+    "haier": ["refrigerator", "freezer", "washer", "dryer", "microwave"],
+    "electrolux": ["washer", "dryer", "dishwasher", "refrigerator", "oven-range"],
+    "speed-queen": ["washer", "dryer"],
+    "fisher-paykel": ["dishwasher", "refrigerator", "freezer", "washer", "dryer"],
+    "wolf": ["oven-range", "cooktop", "range-hood", "microwave", "refrigerator"],
+    "thermador": ["oven-range", "cooktop", "range-hood", "dishwasher", "refrigerator"],
+    "ge-monogram": ["refrigerator", "freezer", "oven-range", "cooktop", "dishwasher"],
+}
+
+# Same-parent and same-customer cross-links between brand pages. Rendered as a
+# chip row; any slug not in BRANDS (or without copy yet) is skipped.
+BRAND_RELATED = {
+    "whirlpool": ["maytag", "jennair", "amana", "kitchenaid"],
+    "maytag": ["whirlpool", "amana", "jennair"],
+    "amana": ["whirlpool", "maytag"],
+    "jennair": ["kitchenaid", "whirlpool", "thermador"],
+    "kitchenaid": ["jennair", "whirlpool", "maytag"],
+    "ge": ["ge-monogram", "hotpoint"],
+    "ge-monogram": ["ge", "hotpoint", "thermador"],
+    "hotpoint": ["ge", "ge-monogram"],
+    "sub-zero": ["wolf", "thermador"],
+    "wolf": ["sub-zero", "thermador", "viking"],
+    "thermador": ["bosch", "wolf", "ge-monogram"],
+    "bosch": ["thermador", "kitchenaid"],
+    "viking": ["wolf", "sub-zero", "thermador"],
+    "electrolux": ["frigidaire"],
+    "frigidaire": ["electrolux", "whirlpool"],
+    "haier": ["fisher-paykel"],
+    "fisher-paykel": ["haier", "bosch"],
+    "speed-queen": ["maytag", "whirlpool"],
+    "samsung": ["lg"],
+    "lg": ["samsung"],
 }
 
 # Machines outside the five core services, shown as a "call and ask" strip.
@@ -789,7 +897,7 @@ def price_card(p: str, compact: bool = False) -> str:
 
 def booking_form(p: str) -> str:
     service_opts = "".join(f'<option value="{s["slug"]}">{E(s["name"])}</option>' for s in SERVICES)
-    brand_opts = "".join(f'<option value="{b["slug"]}">{E(b["name"])}</option>' for b in BRANDS)
+    brand_opts = "".join(f'<option value="{b["slug"]}">{E(b["name"])}</option>' for b in live_brands())
     return f"""<form class="call-form" method="post" action="https://ezfixpro.net/send.php" data-lead-form novalidate>
   <div class="hp" aria-hidden="true">
     <label>Company<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
@@ -842,7 +950,7 @@ def symptom_list(items: list, limit: int = None) -> str:
 
 def brand_chips(p: str, exclude: str = "") -> str:
     items = []
-    for b in BRANDS:
+    for b in live_brands():
         if b["slug"] == exclude:
             continue
         items.append(f'<li><a class="chip" href="{url("brands/" + b["slug"] + "-repair.html", p)}">{E(b["name"])}</a></li>')
@@ -991,6 +1099,8 @@ def cta_band(p: str, heading: str = "Something's not working. Let's fix it today
 
 # ---------------------------------------------------------------- FAQs
 
+_BRAND_NAMES = [b["name"] for b in live_brands()]
+
 HOME_FAQ = [
     ("How much does a service call cost?",
      f"${BUSINESS['fee']} for the diagnostic visit. It covers travel, a full diagnosis and a written estimate. When you approve the repair, the ${BUSINESS['fee']} comes off the bill; if you decline, the ${BUSINESS['fee']} is all you owe."),
@@ -999,7 +1109,7 @@ HOME_FAQ = [
     ("Do you repair or replace?",
      "We'll tell you when a repair stops making sense: when parts and labor approach half the price of a comparable new unit, or when an older refrigerator needs sealed-system work. You get the number and the reasoning, then you decide."),
     ("Which brands do you service?",
-     "Samsung, LG, Whirlpool, GE, KitchenAid, Sub-Zero, Viking and Bosch — plus Maytag, Frigidaire, Electrolux, Thermador, Wolf, Miele, Kenmore and Speed Queen. If yours isn't listed, call and ask; the answer is usually yes."),
+     f"{len(_BRAND_NAMES)} brands have their own page here — {oxford(_BRAND_NAMES[:8])} among them — plus Miele and Kenmore for the older machines. If yours isn't listed, call and ask; the answer is usually yes."),
     ("What does the 90-day warranty cover?",
      "Parts and labor on the repair we performed, for 90 days from the invoice date. It doesn't cover an unrelated failure elsewhere in the machine. The terms are printed on your invoice."),
     ("Do you carry parts on the van?",
@@ -1020,14 +1130,28 @@ def service_faqs(s: dict) -> list:
     ]
 
 
+def brand_kit(b: dict, n: int = 3) -> str:
+    """The machines a brand is known for here, lowercase and list-ready."""
+    labels = [ICON_LABELS[i].lower() for i in BRAND_ICONS.get(b["slug"], ["refrigerator", "washer", "dryer"])]
+    return oxford(labels[:n])
+
+
 def brand_faqs(b: dict) -> list:
+    """The three questions every brand page answers.
+
+    Kept short and spoken: the answers are the shared half of these pages, so
+    every extra boilerplate sentence raises the duplication across all 20 at
+    once (and the brand's own machines, drawn from BRAND_ICONS, are what makes
+    each answer different).
+    """
+    kit = brand_kit(b)
     return [
         (f"Do you use OEM parts for {b['name']}?",
-         "OEM where the part matters and is available; a quality aftermarket equivalent when it doesn't change reliability. The estimate names which one you're paying for."),
+         "OEM where the part matters and is available; a quality equivalent where it doesn't change reliability. The estimate names the part."),
         (f"How fast can you get {b['name']} parts?",
-         f"Common {b['name']} parts are on the van or at a local supplier. Factory-only parts usually take a few business days — you'll know the lead time before approving."),
+         f"Common {kit} parts ride on the van; factory-only parts take a few business days, quoted before you approve."),
         (f"Is {b['name']} repair worth it?",
-         "Usually, if the machine is under about eight years old and the repair is a pump, board, igniter or fan. Sealed-system work on an older unit is where replacement often wins — we'll give you the comparison."),
+         "Usually, under about eight years old with a pump, board or igniter fault. Older sealed-system units are where replacement can win — we'll compare."),
     ]
 
 
@@ -1189,9 +1313,9 @@ def home_page() -> None:
       <p class="lede">The brand pages list the failures we see most on each line — and where the parts come from.</p>
     </div>
     <ul class="brand-grid">
-      {"".join(f'<li><a href="{url("brands/" + b["slug"] + "-repair.html", p)}"><span>{E(b["name"])}</span><small>Repair &rarr;</small></a></li>' for b in BRANDS)}
+      {"".join(f'<li><a href="{url("brands/" + b["slug"] + "-repair.html", p)}"><span>{E(b["name"])}</span><small>Repair &rarr;</small></a></li>' for b in live_brands())}
     </ul>
-    <p class="brand-note">Also serviced: Maytag, Frigidaire, Electrolux, Thermador, Wolf, Miele, Kenmore and Speed Queen. <a href="{url('contact.html', p)}">Ask about yours &rarr;</a></p>
+    <p class="brand-note">Also serviced: Miele and Kenmore. <a href="{url('contact.html', p)}">Ask about yours &rarr;</a></p>
   </div>
 </section>
 
@@ -1309,7 +1433,7 @@ def service_page(s: dict) -> None:
 </div></section>
 {process_block(p)}
 {faq_block(faqs, p)}
-{cta_band(p, f"{E(s['name'])} acting up? Let's get it diagnosed.")}
+{cta_band(p, f"{s['name']} acting up? Let's get it diagnosed.")}
 """
     write(path, page(
         path,
@@ -1325,83 +1449,133 @@ def service_page(s: dict) -> None:
 def brands_hub() -> None:
     path = "brands/index.html"
     p = prefix_for(path)
+    brands = live_brands()
     cards = ""
-    for i, b in enumerate(BRANDS):
+    for i, b in enumerate(brands):
+        t = brand_text(b)
         cards += f"""<a class="hub-card" href="{url('brands/' + b['slug'] + '-repair.html', p)}">
   <span class="card-index">{i+1:02d}</span>
   <h2>{E(b['name'])} repair</h2>
-  <p>{E(b['tagline'])}</p>
-  <ul class="card-symptoms">{"".join(f"<li>{E(x)}</li>" for x in b["issues"][:3])}</ul>
+  <p>{E(t['tagline'])}</p>
+  <ul class="card-symptoms">{"".join(f"<li>{E(x)}</li>" for x in t["issues"][:3])}</ul>
   <span class="card-link">{E(b['name'])} repair &rarr;</span>
 </a>"""
     body = page_hero(
         "Brands", "Appliance brands we repair",
         "American homeowners search repair by brand — so each brand has its own page listing the failures we see most and how parts are sourced.",
-        chips=["OEM where it matters", "Factory parts sourced", "Built-in &amp; pro-style lines"],
+        chips=["OEM where it matters", "Factory parts sourced", "Built-in & pro-style lines"],
         crumbs=[("Home", "index.html"), ("Brands", None)],
         p=p,
     ) + f"""<section class="section"><div class="wrap">
   <div class="hub-grid hub-grid-4">{cards}</div>
-  <p class="brand-note">Also serviced: Maytag, Frigidaire, Electrolux, Thermador, Wolf, Miele, Kenmore and Speed Queen. <a href="{url('contact.html', p)}">Ask about yours &rarr;</a></p>
+  <p class="brand-note">Also serviced: Miele and Kenmore. <a href="{url('contact.html', p)}">Ask about yours &rarr;</a></p>
 </div></section>
 {cta_band(p)}"""
+    # Title and description derive from BRANDS so the list cannot go stale.
+    lead = [b["name"] for b in brands[:6]]
+    rest = len(brands) - len(lead)
     write("brands/index.html", page(
         "brands/index.html",
-        "Appliance Brands We Repair | Samsung, LG, Whirlpool, GE, Sub-Zero, Viking, Bosch",
-        "Brand-specific appliance repair in Dacula, GA: Samsung, LG, Whirlpool, GE, KitchenAid, Sub-Zero, Viking and Bosch. $65–75 diagnostic, 90-day warranty.",
+        f"Appliance Brands We Repair | {len(brands)} Brands | EZ FIX",
+        f"Brand appliance repair in Dacula, GA: {', '.join(lead)} and {rest} more. "
+        f"${BUSINESS['fee']} diagnostic, 90-day warranty.",
         body, crumbs=[("Home", "index.html"), ("Brands", None)], active="brands"
     ), "0.8")
 
 
 def brand_page(b: dict) -> None:
+    t = brand_text(b)
     path = f"brands/{b['slug']}-repair.html"
     p = prefix_for(path)
-    faqs = brand_faqs(b)
+
+    # Module FAQs first, then the generic ones — same question never twice.
+    faqs, seen = [], set()
+    for q, a in list(t["faq"]) + brand_faqs(t):
+        key = q.strip().lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        faqs.append((q, a))
+
     service_links = "".join(
         f'<li><a href="{url("services/" + s["slug"] + "-repair.html", p)}">{E(s["name"])} repair</a></li>'
         for s in SERVICES
     )
+
+    fails_html = ""
+    if t["paras"]:
+        paras = "".join(f"<p>{E(x)}</p>" for x in t["paras"])
+        fails_html = f'<h2>What fails first on {E(b["name"])}</h2>\n    {paras}'
+
+    codes_html = ""
+    if t["codes"]:
+        rows = "".join(
+            f"<li><strong>{E(pair[0])}</strong> — {E(pair[1])}</li>"
+            for pair in t["codes"] if len(pair) >= 2
+        )
+        if rows:
+            codes_html = ('<h2>Error codes we see</h2>\n'
+                          f'    <p>What the display is telling you on a {E(b["name"])}:</p>\n'
+                          f'    <ul class="tick-list">{rows}</ul>')
+
+    ready = {x["slug"]: x for x in live_brands()}
+    related = [s for s in BRAND_RELATED.get(b["slug"], []) if s in ready]
+    related_html = ""
+    if related:
+        chips = "".join(
+            f'<li><a class="chip" href="{url("brands/" + s + "-repair.html", p)}">{E(ready[s]["name"])}</a></li>'
+            for s in related
+        )
+        related_html = ('<h2>Related brands we also repair</h2>\n'
+                        f'    <ul class="chip-row chip-row-links">{chips}</ul>')
+
     body = page_hero(
         "Brand service",
         f"{E(b['name'])} appliance repair in Dacula, GA",
-        E(b["tagline"]),
+        E(t["tagline"]),
         chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
         crumbs=[("Home", "index.html"), ("Brands", "brands/index.html"), (f"{b['name']} repair", None)],
         aside=dispatch_card(p),
-        icons=BRAND_ICONS[b["slug"]],
+        icons=BRAND_ICONS.get(b["slug"], ["refrigerator", "washer", "dryer", "oven-range"]),
         p=p,
     ) + f"""
 <section class="section"><div class="wrap page-grid">
   <div class="prose">
     <h2>Working on {E(b['name'])} appliances</h2>
-    <p>{E(b['intro'])}</p>
+    <p>{E(t['intro'])}</p>
     <h2>Common {E(b['name'])} failures we're called for</h2>
-    {symptom_list(b['issues'])}
+    {symptom_list(t['issues'])}
+    {fails_html}
+    {codes_html}
     <h2>What we repair</h2>
     <ul class="city-inline">{service_links}</ul>
     <h2>Parts and lead time</h2>
-    <p>Common wear parts for {E(b['name'])} — pumps, elements, igniters, lid locks and boards — are usually on the van or at a local supplier. Factory-only parts take a few business days, and you'll hear the lead time before approving the repair. The estimate says whether the part is OEM or a quality aftermarket equivalent.</p>
+    <p>Common {E(b['name'])} wear parts — pumps, elements, igniters, lid locks, boards — ride on the van or come from a local supplier.</p>
     <h2>Where we service {E(b['name'])}</h2>
     <p>All {len(CITIES)} towns on our route, from Dacula out to {oxford([E(x['name']) for x in CITIES[-3:]])}.</p>
     <p><a class="btn btn-ghost" href="{url('areas/index.html', p)}">Check your area</a></p>
+    {related_html}
   </div>
   <aside class="aside">
     {price_card(p)}
     <div class="aside-card">
       <h3>{E(b['name'])} not behaving?</h3>
-      <p>Give us the model number from the door frame or back panel and the symptom. We'll tell you what the call looks like.</p>
+      <p>Model number, brand and symptom — we'll tell you what the call looks like.</p>
       {phone_link(p, "btn btn-dark btn-block")}
       <a class="aside-link" href="{url('contact.html', p)}">Request a callback &rarr;</a>
     </div>
   </aside>
 </div></section>
-{faq_block(faqs, p)}
-{cta_band(p, f"{E(b['name'])} repair, without the guesswork.")}
+{faq_block(faqs, p, intro=E(f"The {b['name']} questions we get on the phone, answered."))}
+{cta_band(p, f"{b['name']} repair, without the guesswork.")}
 """
     write(path, page(
         path,
         f"{b['name']} Appliance Repair in Dacula, GA | EZ FIX",
-        f"{b['name']} appliance repair in Dacula, GA and Gwinnett County. {b['tagline']} ${BUSINESS['fee']} diagnostic, 90-day warranty.",
+        # Built from the machine list, not the tagline: a long tagline gets cut
+        # by desc_fit mid-clause and pushes the price and warranty off the end.
+        f"{b['name']} appliance repair in Dacula, GA and Gwinnett County — "
+        f"{brand_kit(b, 3)}. ${BUSINESS['fee']} diagnostic, 90-day warranty.",
         body,
         faqs=faqs,
         crumbs=[("Home", "index.html"), ("Brands", "brands/index.html"), (f"{b['name']} repair", None)],
@@ -1795,8 +1969,8 @@ def combo_page(s: dict, c: dict) -> None:
   </div>
 </div></section>
 
-{faq_block(faqs, p, heading=f"{E(s['name'])} repair in {E(c['name'])}: the short answers")}
-{cta_band(p, f"{E(s['name'])} repair in {E(c['name'])} — call EZ FIX.")}
+{faq_block(faqs, p, heading=f"{s['name']} repair in {c['name']}: the short answers")}
+{cta_band(p, f"{s['name']} repair in {c['name']} — call EZ FIX.")}
 """
     write(path, page(
         path,
@@ -1897,7 +2071,7 @@ def main() -> None:
     for s in SERVICES:
         service_page(s)
     brands_hub()
-    for b in BRANDS:
+    for b in live_brands():
         brand_page(b)
     areas_hub()
     county_page()
