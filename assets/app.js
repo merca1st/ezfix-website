@@ -191,31 +191,30 @@
 
     // Mouse drag. Touch already scrolls this track natively, but a track that
     // shows a grab cursor and ignores the mouse reads as broken on desktop.
+    // Plain mouse events on the document: pointer capture on a flex track was
+    // unreliable once a smooth scroll was in flight.
     var drag = null;
 
-    track.addEventListener("pointerdown", function (event) {
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
+    track.addEventListener("mousedown", function (event) {
+      if (event.button !== 0) return;
+      track.scrollLeft = track.scrollLeft;   // kill any smooth scroll still running
       drag = { x: event.clientX, left: track.scrollLeft, moved: false };
       track.classList.add("is-dragging");
-      if (track.setPointerCapture) track.setPointerCapture(event.pointerId);
+      event.preventDefault();                // no text selection during the drag
     });
 
-    track.addEventListener("pointermove", function (event) {
+    document.addEventListener("mousemove", function (event) {
       if (!drag) return;
       var dx = event.clientX - drag.x;
       if (Math.abs(dx) > 4) drag.moved = true;
       track.scrollLeft = drag.left - dx;
     });
 
-    function endDrag(event) {
+    document.addEventListener("mouseup", function () {
       if (!drag) return;
       var moved = drag.moved;
       drag = null;
       track.classList.remove("is-dragging");
-      if (track.releasePointerCapture && event && event.pointerId !== undefined &&
-          track.hasPointerCapture && track.hasPointerCapture(event.pointerId)) {
-        track.releasePointerCapture(event.pointerId);
-      }
       if (moved) {
         var max = Math.max(0, cards.length - perView());
         current = Math.max(0, Math.min(max, Math.round(track.scrollLeft / step())));
@@ -224,11 +223,8 @@
           behavior: reduced.matches ? "auto" : "smooth"
         });
       }
-    }
+    });
 
-    track.addEventListener("pointerup", endDrag);
-    track.addEventListener("pointercancel", endDrag);
-    track.addEventListener("pointerleave", endDrag);
     track.addEventListener("dragstart", function (event) { event.preventDefault(); });
 
     // Paint straight from the scroll event: a requestAnimationFrame hop leaves
