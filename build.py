@@ -377,7 +377,11 @@ def _asset_hash(name: str) -> str:
 
 # Content hashes of the static assets, computed once per build. Bump the query
 # string whenever the file changes so returning visitors skip the stale cache.
-ASSET_VERSIONS = {"styles.css": _asset_hash("styles.css"), "app.js": _asset_hash("app.js")}
+ASSET_VERSIONS = {
+    "styles.css": _asset_hash("styles.css"),
+    "app.js": _asset_hash("app.js"),
+    "icons/site-sprite.svg": _asset_hash("icons/site-sprite.svg"),
+}
 
 
 def asset(name: str, p: str) -> str:
@@ -389,28 +393,25 @@ def phone_link(p: str, cls: str = "btn btn-primary", label: str = None) -> str:
     label = label or f"Call {BUSINESS['phone_display']}"
     return (
         f'<a class="{cls}" href="tel:{BUSINESS["phone_href"]}">'
-        f'{PHONE_ICON}<span>{label}</span></a>'
+        f'{phone_icon(p)}<span>{label}</span></a>'
     )
 
 
-PHONE_ICON = (
-    '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" '
-    'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
-    'stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 '
-    '19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 '
-    '2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11'
-    'L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7'
-    'A2 2 0 0 1 22 16.92z"/></svg>'
-)
-
-SPRITE = (ROOT / "assets/icons/appliance-icons.svg").read_text(encoding="utf-8").strip()
+def phone_icon(p: str) -> str:
+    return (f'<svg class="ico" width="16" height="16" aria-hidden="true" focusable="false">'
+            f'<use href="{asset("icons/site-sprite.svg", p)}#ico-phone"></use></svg>')
 
 
-def icon(name: str, cls: str = "ic") -> str:
+def sprite_icon(name: str, p: str, cls: str = "ic", size: int = 24) -> str:
+    """Icon from the external sprite (keeps the HTML light: one cached file)."""
     return (
-        f'<svg class="{cls}" width="24" height="24" aria-hidden="true" focusable="false">'
-        f'<use href="#icon-{name}"></use></svg>'
+        f'<svg class="{cls}" width="{size}" height="{size}" aria-hidden="true" focusable="false">'
+        f'<use href="{asset("icons/site-sprite.svg", p)}#{"icon-" if not name.startswith("ico-") else ""}{name}"></use></svg>'
     )
+
+
+def icon(name: str, p: str, cls: str = "ic") -> str:
+    return sprite_icon(name, p, cls)
 
 
 
@@ -487,15 +488,13 @@ def head(path: str, title: str, desc: str, schemas: list, noindex: bool = False)
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="{p}assets/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{p}assets/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{asset('styles.css', p)}">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-{SPRITE}
 """
 
 
@@ -524,7 +523,7 @@ def header(p: str, active: str = "") -> str:
       <a href="{url('contact.html', p)}"{cls('contact')}>Contact</a>
     </nav>
     <div class="header-actions">
-      <a class="header-phone" href="tel:{BUSINESS["phone_href"]}">{PHONE_ICON}<span>{BUSINESS["phone_display"]}</span></a>
+      <a class="header-phone" href="tel:{BUSINESS["phone_href"]}">{phone_icon(p)}<span>{BUSINESS["phone_display"]}</span></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     </div>
   </div>
@@ -536,7 +535,7 @@ def header(p: str, active: str = "") -> str:
 def footer(p: str) -> str:
     services = "".join(
         f'<li><a class="footer-repair" href="{url("services/" + s["slug"] + "-repair.html", p)}">'
-        f'{icon(SERVICE_ICONS[s["slug"]], "ic ic-footer")}<span>{E(s["name"])} repair</span></a></li>'
+        f'{icon(SERVICE_ICONS[s["slug"]], p, "ic ic-footer")}<span>{E(s["name"])} repair</span></a></li>'
         for s in SERVICES
     )
     areas = "".join(
@@ -576,7 +575,7 @@ def footer(p: str) -> str:
   </div>
 </footer>
 <div class="mobile-call">
-  <a class="mc-call" href="tel:{BUSINESS["phone_href"]}">{PHONE_ICON}<span>{BUSINESS["phone_display"]}</span></a>
+  <a class="mc-call" href="tel:{BUSINESS["phone_href"]}">{phone_icon(p)}<span>{BUSINESS["phone_display"]}</span></a>
   <a class="mc-book" href="{url('contact.html', p)}">Request a visit</a>
 </div>
 <script src="{asset('app.js', p)}" defer></script>
@@ -691,11 +690,11 @@ def page_hero(eyebrow: str, h1: str, lede: str, chips: list = None,
         chip_html = '<ul class="chip-row">' + "".join(f"<li>{E(c)}</li>" for c in chips) + "</ul>"
     icon_html = ""
     if icon_name:
-        icon_html = f'<span class="hero-icon">{icon(icon_name)}</span>'
+        icon_html = f'<span class="hero-icon">{icon(icon_name, p)}</span>'
     icons_html = ""
     if icons:
         icons_html = '<ul class="icon-row">' + "".join(
-            f'<li>{icon(i)}<span>{E(ICON_LABELS[i])}</span></li>' for i in icons
+            f'<li>{icon(i, p)}<span>{E(ICON_LABELS[i])}</span></li>' for i in icons
         ) + "</ul>"
     crumb_html = crumbs_html(crumbs, p) if crumbs else ""
     if aside:
@@ -766,7 +765,7 @@ def dispatch_card(p: str) -> str:
 def service_card(s: dict, p: str, featured: bool = False, index: int = 1) -> str:
     syms = "".join(f"<li>{E(x)}</li>" for x in s["symptoms"][:3])
     return f"""<a class="service-card{' is-featured' if featured else ''}" href="{url('services/' + s['slug'] + '-repair.html', p)}">
-  <span class="card-icon">{icon(SERVICE_ICONS[s["slug"]], "ic ic-card")}</span>
+  <span class="card-icon">{icon(SERVICE_ICONS[s["slug"]], p, "ic ic-card")}</span>
   <span class="card-index">{index:02d}</span>
   <h3>{E(s["name"])} repair</h3>
   <p class="card-note">{E(s["blurb"])}</p>
@@ -853,28 +852,21 @@ def warranty_band() -> str:
 </section>"""
 
 
-STAR_ICON = (
-    '<svg class="review-star" viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
-    '<path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z"/>'
-    "</svg>"
-)
-
-CHEVRON_LEFT = (
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
-    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
-    'focusable="false"><path d="M15 18l-6-6 6-6"/></svg>'
-)
-CHEVRON_RIGHT = (
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
-    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
-    'focusable="false"><path d="M9 6l6 6-6 6"/></svg>'
-)
+def star_icon(p: str) -> str:
+    return (f'<svg class="review-star" aria-hidden="true" focusable="false">'
+            f'<use href="{asset("icons/site-sprite.svg", p)}#ico-star"></use></svg>')
 
 
-def review_stars() -> str:
+def chevron(p: str, direction: str) -> str:
+    return (f'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" '
+            f'focusable="false"><use href="{asset("icons/site-sprite.svg", p)}'
+            f'#ico-chevron-{direction}"></use></svg>')
+
+
+def review_stars(p: str) -> str:
     return (
         '<span class="review-stars" role="img" aria-label="5 out of 5 stars">'
-        + STAR_ICON * 5
+        + star_icon(p) * 5
         + "</span>"
     )
 
@@ -887,7 +879,7 @@ def reviews_block(p: str) -> str:
         return ""
     cards = "".join(
         f"""      <li class="review-card">
-        {review_stars()}
+        {review_stars(p)}
         <blockquote>&ldquo;{E(text)}&rdquo;</blockquote>
         <footer class="review-foot">
           <span class="review-name">{E(name)}</span>
@@ -905,9 +897,9 @@ def reviews_block(p: str) -> str:
         <p class="lede">Excerpts from our Google Business Profile, newest first.
           <a href="{E(PROFILE_URL)}" target="_blank" rel="noopener">Read all {COUNT} on Google &rarr;</a></p>
         <div class="review-nav">
-          <button type="button" class="review-btn" data-prev aria-label="Previous reviews">{CHEVRON_LEFT}</button>
+          <button type="button" class="review-btn" data-prev aria-label="Previous reviews">{chevron(p, "left")}</button>
           <p class="review-status" data-status>1&ndash;3 of {len(REVIEWS)}</p>
-          <button type="button" class="review-btn" data-next aria-label="Next reviews">{CHEVRON_RIGHT}</button>
+          <button type="button" class="review-btn" data-next aria-label="Next reviews">{chevron(p, "right")}</button>
         </div>
       </div>
     </div>
@@ -1080,7 +1072,7 @@ def home_page() -> None:
         {phone_link(p, "btn btn-primary btn-lg")}
         <a class="btn btn-ghost" href="#services">See what we fix</a>
       </div>
-      <a class="hero-rating" href="#reviews">{review_stars()}<span>{E(RATING)} from {COUNT} Google reviews</span></a>
+      <a class="hero-rating" href="#reviews">{review_stars(p)}<span>{E(RATING)} from {COUNT} Google reviews</span></a>
       <ul class="trust-row">
         <li>Same-day &amp; next-day visits</li>
         <li>${BUSINESS["fee"]} diagnostic, credited to the repair</li>
@@ -1172,7 +1164,7 @@ def services_hub() -> None:
     cards = ""
     for i, s in enumerate(SERVICES):
         cards += f"""<a class="hub-card" href="{url('services/' + s['slug'] + '-repair.html', p)}">
-  <span class="card-icon">{icon(SERVICE_ICONS[s["slug"]], "ic ic-card")}</span>
+  <span class="card-icon">{icon(SERVICE_ICONS[s["slug"]], p, "ic ic-card")}</span>
   <span class="card-index">{i+1:02d}</span>
   <h2>{E(s['name'])} repair</h2>
   <p>{E(s['blurb'])}</p>
@@ -1180,7 +1172,7 @@ def services_hub() -> None:
   <span class="card-link">View {E(s['lower'])} repair &rarr;</span>
 </a>"""
     other_items = "".join(
-        f'<li>{icon(i, "ic ic-wall")}<span>{E(ICON_LABELS[i])}</span></li>' for i in OTHER_ICONS
+        f'<li>{icon(i, p, "ic ic-wall")}<span>{E(ICON_LABELS[i])}</span></li>' for i in OTHER_ICONS
     ) + f"""<li class="wall-cta"><span>Not on the list?</span><a href="tel:{BUSINESS["phone_href"]}">Call {BUSINESS["phone_display"]}</a></li>"""
     body = page_hero(
         "Services", "Appliance repair services",
