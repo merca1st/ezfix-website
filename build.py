@@ -37,7 +37,7 @@ BUSINESS = {
     "zip": "30019",
     "hours": "Mon–Sat, 8am–7pm",
     "radius": 25,
-    "fee": 89,
+    "fee": "65–75",
     "warranty": "90-day",
 }
 
@@ -838,7 +838,7 @@ def brand_faqs(b: dict) -> list:
 
 CITY_FAQ_TEMPLATE = [
     ("How much does a service call cost in {city}?",
-     "$89 for the diagnostic visit, and {city} is inside our regular 25-mile radius, so there's no trip charge on top. The fee is credited toward the repair when you approve it."),
+     "$65–75 for the diagnostic visit, and {city} is inside our regular 25-mile radius, so there's no trip charge on top. The fee is credited toward the repair when you approve it."),
     ("Can you come to {city} today?",
      "Often. {tier_line} Call before noon for the best chance and we'll tell you honestly what's open."),
     ("Which appliances do you repair in {city}?",
@@ -963,8 +963,8 @@ def home_page() -> None:
     <div class="prose">
       <span class="eyebrow">Pricing</span>
       <h2>The price is settled before the repair starts.</h2>
-      <p>${BUSINESS["fee"]} covers the diagnostic visit anywhere inside our {BUSINESS["radius"]}-mile radius: travel, a full diagnosis, and a written estimate before any work begins.</p>
-      <p>Approve the repair and the ${BUSINESS["fee"]} comes off the bill. Decline it and the ${BUSINESS["fee"]} is all you owe — no surprise labor line, no charge for the estimate.</p>
+      <p>The ${BUSINESS["fee"]} diagnostic covers the visit anywhere inside our {BUSINESS["radius"]}-mile radius: travel, a full diagnosis, and a written estimate before any work begins.</p>
+      <p>Approve the repair and the diagnostic fee comes off the bill. Decline it and ${BUSINESS["fee"]} is all you owe — no surprise labor line, no charge for the estimate.</p>
       <ul class="tick-list tick-list-lg">
         <li>Travel inside the {BUSINESS["radius"]}-mile radius</li>
         <li>Diagnosis in front of you, not over the phone</li>
@@ -1057,7 +1057,7 @@ def services_hub() -> None:
     write("services/index.html", page(
         "services/index.html",
         "Appliance Repair Services | Refrigerator, Washer, Dryer, Oven, Dishwasher",
-        "Appliance repair services in Dacula, GA: refrigerator, washer, dryer, oven and stove, and dishwasher repair. $89 diagnostic, 90-day warranty.",
+        "Appliance repair services in Dacula, GA: refrigerator, washer, dryer, oven and stove, and dishwasher repair. $65–75 diagnostic, 90-day warranty.",
         body, crumbs=[("Home", "index.html"), ("Services", None)], active="services"
     ), "0.8")
 
@@ -1144,7 +1144,7 @@ def brands_hub() -> None:
     write("brands/index.html", page(
         "brands/index.html",
         "Appliance Brands We Repair | Samsung, LG, Whirlpool, GE, Sub-Zero, Viking, Bosch",
-        "Brand-specific appliance repair in Dacula, GA: Samsung, LG, Whirlpool, GE, KitchenAid, Sub-Zero, Viking and Bosch. $89 diagnostic, 90-day warranty.",
+        "Brand-specific appliance repair in Dacula, GA: Samsung, LG, Whirlpool, GE, KitchenAid, Sub-Zero, Viking and Bosch. $65–75 diagnostic, 90-day warranty.",
         body, crumbs=[("Home", "index.html"), ("Brands", None)], active="brands"
     ), "0.8")
 

@@ -6,7 +6,7 @@ structure, different logistics wording. No shared sentence frames, so the
 
 Drive times are the measured free-flow figures from the Dacula shop.
 Factual claims are limited to verified geography, housing stock, and the
-business terms published elsewhere on the site ($89 diagnostic credited
+business terms published elsewhere on the site ($65–75 diagnostic credited
 toward the repair, 90-day parts-and-labor warranty).
 """
 
@@ -776,7 +776,7 @@ GWINNETT = {
                     "whether the appliance is gas, propane or electric all change what goes "
                     "on the truck. Clear the floor in front of the machine, unlock gates and "
                     "outbuildings, and tell us if a previous repair was attempted. A "
-                    "diagnosis is $89 and is credited toward the repair, and parts and labor "
+                    "diagnosis runs $65–75 and is credited toward the repair, and parts and labor "
                     "carry a 90-day warranty."
                 ),
             ],
@@ -786,7 +786,7 @@ GWINNETT = {
         (
             "Do you charge extra for the farther parts of Gwinnett?",
             "No. Every city on this page is inside our 25-mile service radius from Dacula, "
-            "and the $89 diagnostic covers the trip. If an address falls outside the radius "
+            "and the $65–75 diagnostic covers the trip. If an address falls outside the radius "
             "we say so before booking rather than adding a surcharge at the door.",
         ),
         (
