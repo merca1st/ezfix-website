@@ -1288,3 +1288,17 @@ textarea:focus-visible {
   .appliance-wall { grid-template-columns: repeat(2, 1fr); }
   .icon-row li { font-size: 12px; }
 }
+
+/* ---------------------------------------------------------- county hub */
+
+.county-copy { max-width: 74ch; }
+.county-card { margin-bottom: 34px; padding: 30px 32px; }
+.county-card h2 { font-size: 34px; }
+.county-card p { max-width: 66ch; }
+.place-list { list-style: none; margin: 0 0 4px; padding: 0; }
+.place-list li {
+  padding: 9px 0;
+  font-size: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.place-list li:last-child { border-bottom: 0; }

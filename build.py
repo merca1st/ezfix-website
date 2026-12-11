@@ -18,6 +18,14 @@ TODAY = date.today().isoformat()
 
 E = lambda s: html.escape(str(s), quote=True)
 
+# Long-form local copy lives in content/local_pages.py, written separately from
+# this generator. The build must run even when that module is absent or half
+# written, so every consumer below treats an empty dict as "no extra copy".
+try:
+    from content.local_pages import CITY_CONTENT, GWINNETT
+except Exception:  # noqa: BLE001 - optional at build time
+    CITY_CONTENT, GWINNETT = {}, {}
+
 BUSINESS = {
     "name": "EZ FIX Appliance Repair",
     "legal": "EZ FIX LLC",
@@ -856,6 +864,62 @@ COMBO_FAQ_TEMPLATE = [
 ]
 
 
+# ---------------------------------------------------------------- Gwinnett County
+
+def gwinnett_cities() -> list:
+    """CITIES entries that sit (wholly or partly) in Gwinnett County."""
+    return [c for c in CITIES if "Gwinnett" in c["county"]]
+
+
+# Used only until content/local_pages.py exists: keeps the county hub publishing
+# instead of failing the build. Replaced wholesale once the module provides
+# GWINNETT.
+GWINNETT_FALLBACK = {
+    "lede": (f"EZ FIX repairs refrigerators, washers, dryers, ovens, stoves and dishwashers across Gwinnett "
+             f"County, from the Dacula shop out to Lawrenceville, Buford, Suwanee, Duluth and Norcross. "
+             f"One technician, a written estimate, and a ${BUSINESS['fee']} diagnostic that comes off the repair."),
+    "sections": [
+        ("Our home county",
+         [f"Dacula is where the van starts, which makes Gwinnett the county we know best — the county seat at "
+          f"Lawrenceville, the I-85 corridor through Duluth and Norcross, and the older neighborhoods around "
+          f"Lilburn and Snellville as much as the new builds north of Buford.",
+          f"Every town inside the Gwinnett line sits inside our {BUSINESS['radius']}-mile radius, so the "
+          f"diagnostic costs the same whether you're two minutes away or on the far side of the county."]),
+        ("What we repair here",
+         ["The five appliances that stop a household: refrigerators, washers, dryers, ovens and stoves, and "
+          "dishwashers — gas and electric, standard and built-in. Parts for the common failures ride on the van, "
+          "and factory parts are sourced with the lead time quoted before you approve the work."]),
+    ],
+    "faq": [
+        ("How much does a service call cost in Gwinnett County?",
+         f"${BUSINESS['fee']} for the diagnostic visit anywhere in the county, credited toward the repair when you approve it."),
+        ("Which Gwinnett towns do you cover?",
+         ", ".join(c["name"] for c in gwinnett_cities()) + "."),
+        ("Can you come out the same day?",
+         "Often. Gwinnett is our home county, so same-day is realistic when the part is on the van. Call before noon for the best chance."),
+    ],
+}
+
+
+def gwinnett_content() -> dict:
+    return GWINNETT or GWINNETT_FALLBACK
+
+
+def county_service_schema(cities: list) -> dict:
+    """Service schema for the county hub: its own @id, provider points at the
+    LocalBusiness node — never a second copy of the business @id."""
+    return {
+        "@type": "Service",
+        "@id": SITE_URL + "/areas/gwinnett-county-ga.html#service",
+        "name": "Appliance repair in Gwinnett County, GA",
+        "serviceType": "Appliance repair",
+        "provider": {"@id": SITE_URL + "/#business"},
+        "areaServed": [{"@type": "City", "name": f"{c['name']}, GA"} for c in cities],
+        "description": ("Refrigerator, washer, dryer, oven, stove and dishwasher repair in "
+                        + ", ".join(c["name"] for c in cities) + ", GA."),
+    }
+
+
 # ---------------------------------------------------------------- pages
 
 def home_page() -> None:
@@ -1141,6 +1205,91 @@ def brand_page(b: dict) -> None:
     ), "0.8")
 
 
+def county_page() -> None:
+    """Gwinnett County hub — the county-level page the Gwinnett city pages and
+    combos link up to."""
+    path = "areas/gwinnett-county-ga.html"
+    p = prefix_for(path)
+    gw = gwinnett_cities()
+    content = gwinnett_content()
+    faqs = content.get("faq") or GWINNETT_FALLBACK["faq"]
+
+    section_html = ""
+    for i, (heading, paras) in enumerate(content.get("sections") or []):
+        alt = " section-alt" if i % 2 else ""
+        section_html += f"""
+<section class="section{alt}"><div class="wrap prose county-copy">
+  <h2>{E(heading)}</h2>
+  {"".join(f"<p>{E(x)}</p>" for x in paras)}
+</div></section>"""
+
+    city_rows = "".join(
+        f"""<a class="area-row" href="{url('areas/' + c['slug'] + '-ga.html', p)}">
+  <span class="area-name">{E(c['name'])}</span>
+  <span class="area-county">{E(county_label(c))}</span>
+  <span class="area-zip">{E(c['zips'])}</span>
+  <span class="area-arrow">&rarr;</span>
+</a>"""
+        for c in gw
+    )
+    svc_links = "".join(
+        f'<li><a href="{url("services/" + s["slug"] + "-repair.html", p)}">{E(s["name"])} repair</a></li>'
+        for s in SERVICES
+    )
+    body = page_hero(
+        "Service area",
+        "Appliance repair in Gwinnett County, GA",
+        E(content["lede"]),
+        chips=[f"{len(gw)} Gwinnett towns", f"${BUSINESS['fee']} diagnostic — credited to the repair",
+               "90-day parts & labor warranty"],
+        crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"), ("Gwinnett County", None)],
+        aside=dispatch_card(p),
+        p=p,
+    ) + section_html + f"""
+<section class="section"><div class="wrap">
+  <div class="section-head">
+    <div><span class="eyebrow">Cities</span><h2>Gwinnett towns on the route</h2></div>
+    <p class="lede">Each town has its own page with the appliances we repair there, the ZIPs we cover and the local scheduling notes. A few of these towns straddle the county line — the row says so.</p>
+  </div>
+  <div class="area-table">{city_rows}</div>
+  <p class="brand-note">Town not on the list? <a href="{url('areas/index.html', p)}">See every service area &rarr;</a></p>
+</div></section>
+
+<section class="section section-alt"><div class="wrap split">
+  <div class="prose">
+    <span class="eyebrow">What we repair</span>
+    <h2>Five appliances, one county</h2>
+    <p>Refrigerators, washers, dryers, ovens and stoves, and dishwashers — gas and electric, standard and built-in. Each service page lists the symptoms we're called for most and the price before work starts.</p>
+    <ul class="city-inline">{svc_links}</ul>
+    <h2>Brands we service in Gwinnett</h2>
+    <p>Parts for the major US brands ride on the van or come from a local supplier. Brand pages list the specific failures we see most.</p>
+    {brand_chips(p)}
+  </div>
+  <div class="aside-card aside-card-light">
+    <h3>Book a Gwinnett call</h3>
+    <p>Tell us the town, the appliance and the symptom. We'll call back with a window.</p>
+    {phone_link(p, "btn btn-dark btn-block")}
+    <a class="aside-link" href="{url('contact.html', p)}">Request a callback &rarr;</a>
+  </div>
+</div></section>
+
+{faq_block(faqs, p, heading="Gwinnett County: the short answers")}
+{cta_band(p, "Appliance down in Gwinnett County? Call EZ FIX.")}
+"""
+    write(path, page(
+        path,
+        "Appliance Repair in Gwinnett County, GA | EZ FIX",
+        ("Appliance repair across Gwinnett County, GA — refrigerators, washers, dryers, ovens, stoves and "
+         f"dishwashers in {len(gw)} towns including Lawrenceville, Buford, Suwanee, Duluth and Norcross. "
+         f"${BUSINESS['fee']} diagnostic, 90-day warranty."),
+        body,
+        faqs=faqs,
+        crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"), ("Gwinnett County", None)],
+        active="areas",
+        extra_schemas=[county_service_schema(gw)],
+    ), "0.8")
+
+
 def areas_hub() -> None:
     path = "areas/index.html"
     p = prefix_for(path)
@@ -1160,6 +1309,12 @@ def areas_hub() -> None:
         crumbs=[("Home", "index.html"), ("Service areas", None)],
         p=p,
     ) + f"""<section class="section"><div class="wrap">
+  <a class="hub-card county-card" href="{url('areas/gwinnett-county-ga.html', p)}">
+    <span class="eyebrow">County guide</span>
+    <h2>Gwinnett County appliance repair</h2>
+    <p>One page for the whole county: the {len(gwinnett_cities())} Gwinnett towns we cover, their ZIPs, and a link to each town's repair page.</p>
+    <span class="card-link">Gwinnett County repair guide &rarr;</span>
+  </a>
   <div class="area-table">{rows}</div>
   <p class="brand-note">Outside the radius? Call anyway — we'll tell you straight whether the drive makes sense.</p>
 </div></section>
@@ -1176,6 +1331,40 @@ def city_page(c: dict) -> None:
     path = f"areas/{c['slug']}-ga.html"
     p = prefix_for(path)
     faqs = city_faqs(c)
+    content = CITY_CONTENT.get(c["slug"]) or {}
+    intro = (content.get("intro") or "").strip()
+    county_link = (
+        f'<a href="{url("areas/gwinnett-county-ga.html", p)}">Gwinnett County guide</a>'
+        if "Gwinnett" in c["county"] else
+        f'<a href="{url("areas/index.html", p)}">full service-area list</a>'
+    )
+    local_block = ""
+    if content.get("paras"):
+        paras_html = "".join(f"<p>{E(x)}</p>" for x in content["paras"][:3])
+        hoods = content.get("neighborhoods") or []
+        marks = content.get("landmarks") or []
+        drive = (content.get("drive") or "").strip()
+        hood_html = ""
+        if hoods:
+            hood_html = ('<div class="aside-card"><h3>Neighborhoods we cover</h3><ul class="place-list">'
+                         + "".join(f"<li>{E(x)}</li>" for x in hoods) + "</ul></div>")
+        mark_html = ""
+        if marks:
+            mark_html = ('<div class="aside-card"><h3>Landmarks nearby</h3><ul class="place-list">'
+                         + "".join(f"<li>{E(x)}</li>" for x in marks) + "</ul></div>")
+        drive_html = f"<p>{E(drive)}.</p>" if drive else ""
+        aside_html = f'<aside class="aside">{hood_html}{mark_html}</aside>' if (hood_html or mark_html) else ""
+        local_block = f"""
+<section class="section"><div class="wrap split">
+  <div class="prose">
+    <span class="eyebrow">Local knowledge</span>
+    <h2>{E(c['name'])}, GA: the local picture</h2>
+    {paras_html}
+    {drive_html}
+    <p>Coming from outside {E(c['name'])}? The {county_link} covers the towns around it.</p>
+  </div>
+  {aside_html}
+</div></section>"""
     svc_rows = "".join(
         f"""<a class="svc-row" href="{url(f"{s['slug']}-repair-{c['slug']}-ga.html", p)}">
   <span>{E(s['name'])} repair</span><span class="z">{E(s['blurb'])}</span><span class="area-arrow">&rarr;</span>
@@ -1192,12 +1381,13 @@ def city_page(c: dict) -> None:
     body = page_hero(
         "Service area",
         f"Appliance repair in {E(c['name'])}, GA",
+        E(intro) if intro else
         f"{E(c['note'])} {tier_line.capitalize()}. Diagnostic ${BUSINESS['fee']}, credited to the repair, and no trip charge inside the {BUSINESS['radius']}-mile radius.",
         chips=[f"ZIP {E(c['zips'])}", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
         crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"), (f"{c['name']}, GA", None)],
         aside=dispatch_card(p),
         p=p,
-    ) + f"""
+    ) + local_block + f"""
 <section class="section"><div class="wrap">
   <div class="section-head">
     <div><span class="eyebrow">Local repairs</span><h2>What we fix in {E(c['name'])}</h2></div>
@@ -1210,6 +1400,7 @@ def city_page(c: dict) -> None:
   <div class="prose">
     <span class="eyebrow">Why us</span>
     <h2>{E(c['name'])} is inside the route, not an exception.</h2>
+    <p>{E(c['note'])} {tier_line.capitalize()}.</p>
     <p>{E(c['name'])} sits inside our {BUSINESS['radius']}-mile service radius from Dacula, in {E(county_label(c))}, so the drive is part of the job — no out-of-area surcharge.</p>
     <p>Same-day slots depend on the route and the part. Call before noon and we'll tell you honestly whether we can make it today, or book the next morning and hold the window.</p>
     <ul class="tick-list tick-list-lg">
@@ -1275,6 +1466,34 @@ def combo_page(s: dict, c: dict) -> None:
     p = ""
     path = f"{s['slug']}-repair-{c['slug']}-ga.html"
     faqs = [(q.format(service=s["lower"], city=c["name"]), a.format(service=s["lower"], city=c["name"])) for q, a in COMBO_FAQ_TEMPLATE]
+    content = CITY_CONTENT.get(c["slug"]) or {}
+    area_href = url("areas/" + c["slug"] + "-ga.html", p)
+    county_href = url("areas/gwinnett-county-ga.html", p)
+    areas_href = url("areas/index.html", p)
+    city_section = ""
+    if content.get("paras"):
+        city_paras = "".join(f"<p>{E(x)}</p>" for x in content["paras"])
+        hoods = content.get("neighborhoods") or []
+        marks = content.get("landmarks") or []
+        drive = (content.get("drive") or "").strip()
+        place_bits = []
+        if hoods:
+            place_bits.append(f"we cover {E(', '.join(hoods))}")
+        if marks:
+            place_bits.append(f"and we're a short drive from {E(', '.join(marks))}")
+        place_html = f"<p>In {E(c['name'])} proper, {' '.join(place_bits)}.</p>" if place_bits else ""
+        drive_html = f"<p>{E(drive)}.</p>" if drive else ""
+        county_tail = (f', or the <a href="{county_href}">Gwinnett County guide</a>'
+                       if "Gwinnett" in c["county"] else f', or <a href="{areas_href}">every service area</a>')
+        city_section = f"""
+<section class="section section-alt"><div class="wrap prose county-copy">
+  <span class="eyebrow">{E(c['name'])}</span>
+  <h2>{E(s['name'])} calls around {E(c['name'])}</h2>
+  {city_paras}
+  {place_html}
+  {drive_html}
+  <p>More on the town, and the other four appliances we repair there: <a href="{area_href}">{E(c['name'])} appliance repair</a>{county_tail}.</p>
+</div></section>"""
     nearby = "".join(
         f'<li><a href="{url(f"{s["slug"]}-repair-{CITY[n]["slug"]}-ga.html", p)}">{E(s["name"])} repair in {E(CITY[n]["name"])}</a></li>'
         for n in NEARBY[c["slug"]]
@@ -1321,12 +1540,14 @@ def combo_page(s: dict, c: dict) -> None:
   </aside>
 </div></section>
 
+{city_section}
+
 {process_block(p)}
 
 <section class="section section-alt"><div class="wrap split">
   <div class="prose">
     <span class="eyebrow">Nearby</span>
-    <h2>{E(s['name'])} repair around {E(c['name'])}</h2>
+    <h2>{E(s['name'])} repair near {E(c['name'])}</h2>
     <p>Same service, same pricing, one town over.</p>
     <ul class="nearby-list">{nearby}</ul>
   </div>
@@ -1442,6 +1663,7 @@ def main() -> None:
     for b in BRANDS:
         brand_page(b)
     areas_hub()
+    county_page()
     for c in CITIES:
         city_page(c)
     for c in CITIES:
