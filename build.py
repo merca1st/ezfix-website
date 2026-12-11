@@ -6,6 +6,7 @@ Output: index.html, services/, brands/, areas/, combo pages at the repo root,
 sitemap.xml and robots.txt. Everything is plain HTML/CSS/JS — no runtime deps.
 """
 
+import hashlib
 import html
 import json
 import re
@@ -366,6 +367,24 @@ def url(path: str, p: str) -> str:
     return p + path
 
 
+def _asset_hash(name: str) -> str:
+    """First 10 hex chars of an asset's SHA-256 (empty if the file is missing)."""
+    try:
+        return hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:10]
+    except OSError:
+        return ""
+
+
+# Content hashes of the static assets, computed once per build. Bump the query
+# string whenever the file changes so returning visitors skip the stale cache.
+ASSET_VERSIONS = {"styles.css": _asset_hash("styles.css"), "app.js": _asset_hash("app.js")}
+
+
+def asset(name: str, p: str) -> str:
+    """Relative URL for an asset in assets/, versioned by its content hash."""
+    return f"{p}assets/{name}?v={ASSET_VERSIONS[name]}"
+
+
 def phone_link(p: str, cls: str = "btn btn-primary", label: str = None) -> str:
     label = label or f"Call {BUSINESS['phone_display']}"
     return (
@@ -421,7 +440,7 @@ def head(path: str, title: str, desc: str, schemas: list) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{p}assets/styles.css">
+<link rel="stylesheet" href="{asset('styles.css', p)}">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -510,7 +529,7 @@ def footer(p: str) -> str:
   <a class="mc-call" href="tel:{BUSINESS["phone_href"]}">{PHONE_ICON}<span>{BUSINESS["phone_display"]}</span></a>
   <a class="mc-book" href="{url('contact.html', p)}">Request a visit</a>
 </div>
-<script src="{p}assets/app.js" defer></script>
+<script src="{asset('app.js', p)}" defer></script>
 </body>
 </html>
 """
@@ -1010,6 +1029,7 @@ def home_page() -> None:
         {phone_link(p, "btn btn-primary btn-lg")}
         <a class="btn btn-ghost" href="#services">See what we fix</a>
       </div>
+      <a class="hero-rating" href="#reviews">{review_stars()}<span>{E(RATING)} from {COUNT} Google reviews</span></a>
       <ul class="trust-row">
         <li>Same-day &amp; next-day visits</li>
         <li>${BUSINESS["fee"]} diagnostic, credited to the repair</li>
@@ -1019,6 +1039,8 @@ def home_page() -> None:
     {dispatch_card(p)}
   </div>
 </section>
+
+{reviews_block(p)}
 
 <section class="section" id="services">
   <div class="wrap">
@@ -1049,8 +1071,6 @@ def home_page() -> None:
 </section>
 
 {process_block(p)}
-
-{reviews_block(p)}
 
 <section class="section">
   <div class="wrap">
