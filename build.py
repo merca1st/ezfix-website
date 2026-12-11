@@ -43,7 +43,6 @@ BUSINESS = {
     "state": "GA",
     "zip": "30019",
     "hours": "Mon–Sat, 8am–7pm",
-    "radius": 25,
     "fee": "65–75",
     "warranty": "90-day",
 }
@@ -317,7 +316,7 @@ CITIES = [
     {"slug": "loganville", "name": "Loganville", "county": "Walton and Gwinnett", "zips": "30052", "tier": "route",
      "note": "Covered on the Walton County side of the route."},
     {"slug": "lilburn", "name": "Lilburn", "county": "Gwinnett", "zips": "30047", "tier": "route",
-     "note": "Inside the radius, usually a next-morning slot."},
+     "note": "Usually a next-morning slot."},
     {"slug": "norcross", "name": "Norcross", "county": "Gwinnett", "zips": "30071, 30092, 30093", "tier": "route",
      "note": "Southwest Gwinnett — we group these calls by day."},
     {"slug": "duluth", "name": "Duluth", "county": "Gwinnett", "zips": "30096–30097", "tier": "route",
@@ -329,20 +328,20 @@ CITIES = [
     {"slug": "hoschton", "name": "Hoschton", "county": "Jackson", "zips": "30548", "tier": "route",
      "note": "A short run up 124 from the shop."},
     {"slug": "winder", "name": "Winder", "county": "Barrow", "zips": "30680", "tier": "route",
-     "note": "Inside the 25-mile radius on the Barrow County route."},
+     "note": "On the Barrow County route."},
     {"slug": "johns-creek", "name": "Johns Creek", "county": "Fulton", "zips": "30022, 30097", "tier": "route",
      "note": "North Fulton — scheduled with the Duluth and Suwanee runs."},
     {"slug": "alpharetta", "name": "Alpharetta", "county": "Fulton", "zips": "30004, 30005, 30009", "tier": "route",
-     "combos": False, "in_radius": False,
+     "combos": False, "daily_route": False,
      "note": "North Fulton — run with the Johns Creek and Duluth calls."},
     {"slug": "flowery-branch", "name": "Flowery Branch", "county": "Hall", "zips": "30542", "tier": "route",
-     "combos": False, "in_radius": True,
+     "combos": False, "daily_route": True,
      "note": "A straight run up I-985 past Buford."},
     {"slug": "bethlehem", "name": "Bethlehem", "county": "Barrow", "zips": "30620", "tier": "route",
-     "combos": False, "in_radius": True,
+     "combos": False, "daily_route": True,
      "note": "Up GA-316 on the Barrow County run."},
     {"slug": "cumming", "name": "Cumming", "county": "Forsyth", "zips": "30028, 30040, 30041", "tier": "route",
-     "combos": False, "in_radius": False,
+     "combos": False, "daily_route": False,
      "note": "Forsyth County seat — scheduled on the GA-400 run."},
 ]
 
@@ -353,8 +352,8 @@ def has_combos(c: dict) -> bool:
     return c.get("combos", True)
 
 
-def in_radius(c: dict) -> bool:
-    return c.get("in_radius", True)
+def on_daily_route(c: dict) -> bool:
+    return c.get("daily_route", True)
 
 
 def cap_first(text: str) -> str:
@@ -368,9 +367,9 @@ def cap_first(text: str) -> str:
 
 
 
-# How an out-of-radius town gets onto the calendar (keyed by slug so the note on
+# How a town that needs pre-scheduling gets onto the calendar (keyed by slug so the note on
 # the page matches the note in CITIES).
-OUT_OF_RADIUS_RUN = {
+SCHEDULED_RUN = {
     "alpharetta": "the north-Fulton calls",
     "cumming": "the GA-400 calls",
 }
@@ -548,7 +547,7 @@ def header(p: str, active: str = "") -> str:
 
     return f"""<div class="utility">
   <div class="wrap utility-inner">
-    <span>Dacula, GA &middot; 25-mile service radius</span>
+    <span>Dacula, GA &middot; Gwinnett County</span>
     <span class="utility-hours">{BUSINESS["hours"]}</span>
     <a href="tel:{BUSINESS["phone_href"]}">{BUSINESS["phone_display"]}</a>
   </div>
@@ -779,7 +778,7 @@ def price_card(p: str, compact: bool = False) -> str:
   <p class="price"><span class="currency">$</span>{BUSINESS["fee"]}</p>
   <p class="price-sub">Credited toward the repair when you approve it.</p>
   <ul class="tick-list">
-    <li>Travel inside the {BUSINESS["radius"]}-mile radius</li>
+    <li>Travel to your address</li>
     <li>Full diagnosis in front of you</li>
     <li>Written estimate before any work</li>
   </ul>
@@ -994,7 +993,7 @@ def cta_band(p: str, heading: str = "Something's not working. Let's fix it today
 
 HOME_FAQ = [
     ("How much does a service call cost?",
-     f"${BUSINESS['fee']} for the diagnostic visit anywhere inside our {BUSINESS['radius']}-mile radius. It covers travel, a full diagnosis and a written estimate. When you approve the repair, the ${BUSINESS['fee']} comes off the bill; if you decline, the ${BUSINESS['fee']} is all you owe."),
+     f"${BUSINESS['fee']} for the diagnostic visit. It covers travel, a full diagnosis and a written estimate. When you approve the repair, the ${BUSINESS['fee']} comes off the bill; if you decline, the ${BUSINESS['fee']} is all you owe."),
     ("Can you come today?",
      "Often, yes. Same-day slots depend on the route and whether the part is on the van — call before noon for the best chance. A refrigerator that's completely warm gets priority because food safety doesn't wait."),
     ("Do you repair or replace?",
@@ -1034,7 +1033,7 @@ def brand_faqs(b: dict) -> list:
 
 CITY_FAQ_TEMPLATE = [
     ("How much does a service call cost in {city}?",
-     "$65–75 for the diagnostic visit, and {radius_line} The fee is credited toward the repair when you approve it."),
+     "$65–75 for the diagnostic visit, and the fee is credited toward the repair when you approve it."),
     ("Can you come to {city} today?",
      "Often. {tier_line} Call before noon for the best chance and we'll tell you honestly what's open."),
     ("Which appliances do you repair in {city}?",
@@ -1043,21 +1042,16 @@ CITY_FAQ_TEMPLATE = [
 
 
 def city_faqs(c: dict) -> list:
-    if not in_radius(c):
-        run = OUT_OF_RADIUS_RUN.get(c["slug"], "the day's north run")
+    if not on_daily_route(c):
+        run = SCHEDULED_RUN.get(c["slug"], "the day's north run")
         tier_line = (f"{c['name']} is booked onto {run}, so the window is confirmed on the phone "
                      f"rather than promised same-day.")
     elif c["tier"] == "core":
         tier_line = f"{c['name']} is one of the towns we reach first, so same-day is realistic when the part is on the van."
     else:
         tier_line = f"{c['name']} is on our regular route, so most calls there land same-day or the next morning."
-    if in_radius(c):
-        radius_line = f"{c['name']} is inside our regular 25-mile radius, so there's no trip charge on top."
-    else:
-        radius_line = (f"{c['name']} sits just past our regular 25-mile radius, so we confirm the drive "
-                       f"and the window on the phone before booking.")
     return [(q.format(city=c["name"]),
-             a.format(city=c["name"], tier_line=tier_line, radius_line=radius_line))
+             a.format(city=c["name"], tier_line=tier_line))
             for q, a in CITY_FAQ_TEMPLATE]
 
 
@@ -1065,7 +1059,7 @@ COMBO_FAQ_TEMPLATE = [
     ("How much does {service} repair cost in {city}?",
      f"The ${BUSINESS['fee']} diagnostic covers the visit and is credited toward the repair when you approve it. The repair itself is priced from the failed part — in writing, before work starts."),
     ("Can you get to {city} today?",
-     "Same-day depends on the route and the part. Call before noon; {city} is inside the 25-mile radius and we'll give you a real window, not a whole-day promise."),
+     "Same-day depends on the route and the part. Call before noon and we'll give you a real window for the visit, not a whole-day promise."),
     ("What if the repair isn't worth it?",
      "We'll say so. If parts and labor approach half the price of a comparable new unit, or the machine needs sealed-system work at an age where that doesn't pay back, you'll hear it before you spend."),
 ]
@@ -1090,7 +1084,7 @@ GWINNETT_FALLBACK = {
          [f"Dacula is where the van starts, which makes Gwinnett the county we know best — the county seat at "
           f"Lawrenceville, the I-85 corridor through Duluth and Norcross, and the older neighborhoods around "
           f"Lilburn and Snellville as much as the new builds north of Buford.",
-          f"Every town inside the Gwinnett line sits inside our {BUSINESS['radius']}-mile radius, so the "
+          f"Every town inside the Gwinnett line is on the same rate, so the "
           f"diagnostic costs the same whether you're two minutes away or on the far side of the county."]),
         ("What we repair here",
          ["The five appliances that stop a household: refrigerators, washers, dryers, ovens and stoves, and "
@@ -1138,7 +1132,7 @@ def home_page() -> None:
     body = f"""<section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow">Dacula, GA &middot; {BUSINESS["radius"]}-mile service radius</span>
+      <span class="eyebrow">Dacula, GA &middot; Gwinnett County</span>
       <h1>Appliance repair in Dacula — <em>usually the same day.</em></h1>
       <p class="lede">Refrigerators, washers, dryers, ovens and dishwashers. One technician diagnoses the fault, quotes the repair before starting, and backs the work for 90 days.</p>
       <div class="hero-actions">
@@ -1173,10 +1167,10 @@ def home_page() -> None:
     <div class="prose">
       <span class="eyebrow">Pricing</span>
       <h2>The price is settled before the repair starts.</h2>
-      <p>The ${BUSINESS["fee"]} diagnostic covers the visit anywhere inside our {BUSINESS["radius"]}-mile radius: travel, a full diagnosis, and a written estimate before any work begins.</p>
+      <p>The ${BUSINESS["fee"]} diagnostic covers the visit: travel, a full diagnosis, and a written estimate before any work begins.</p>
       <p>Approve the repair and the diagnostic fee comes off the bill. Decline it and ${BUSINESS["fee"]} is all you owe — no surprise labor line, no charge for the estimate.</p>
       <ul class="tick-list tick-list-lg">
-        <li>Travel inside the {BUSINESS["radius"]}-mile radius</li>
+        <li>Travel to your address</li>
         <li>Diagnosis in front of you, not over the phone</li>
         <li>Written estimate — parts and labor, itemized</li>
         <li>You keep the failed part</li>
@@ -1206,7 +1200,7 @@ def home_page() -> None:
     <div class="prose">
       <span class="eyebrow">Service area</span>
       <h2>Based in Dacula. On the road across Gwinnett.</h2>
-      <p>Our regular service radius is about {BUSINESS["radius"]} miles from Dacula — Lawrenceville, Buford, Snellville, Duluth, Winder and the towns between them. No trip charge inside the radius.</p>
+      <p>We run Lawrenceville, Buford, Snellville, Duluth, Winder and the towns between them, with no trip charge added to the diagnostic.</p>
       <p>If your town isn't listed, call. We'll tell you straight whether we cover it and when we can be there.</p>
       <a class="btn btn-ghost" href="{url('areas/index.html', p)}">All service areas</a>
     </div>
@@ -1300,7 +1294,7 @@ def service_page(s: dict) -> None:
     <p>We stock or source parts for the major US brands. Brand pages list the specific failures we see most.</p>
     {brand_chips(p)}
     <h2>{E(s['name'])} repair by city</h2>
-    <p>On our route from Dacula — inside the {BUSINESS['radius']}-mile radius or scheduled just past it — we cover every town below. Each page lists the same symptoms with local scheduling notes.</p>
+    <p>We cover every town below — on a regular route from Dacula or by appointment. Each page lists the same symptoms with local scheduling notes.</p>
     <ul class="city-inline">{city_links}</ul>
   </div>
   <aside class="aside">
@@ -1513,12 +1507,10 @@ def areas_hub() -> None:
         for c in CITIES
     )
     n_towns = len(CITIES)
-    hub_lede = (f"{n_towns} towns across {oxford(county_names())} — most inside a "
-                f"{BUSINESS['radius']}-mile radius of Dacula, a few just past it. "
-                f"No trip charge inside the radius — the diagnostic covers the drive.")
+    hub_lede = (f"{n_towns} towns across {oxford(county_names())}. Same-day when the route "
+                f"allows, the diagnostic covers the drive, and the window is confirmed on the phone.")
     hub_desc = (f"Appliance repair in {', '.join(c['name'] for c in CITIES[:5])} and "
-                f"{n_towns - 5} more towns — most inside a {BUSINESS['radius']}-mile radius "
-                f"of Dacula, GA, a few just past it.")
+                f"{n_towns - 5} more towns across {oxford(county_names())}, GA.")
     body = page_hero(
         "Service area", "Appliance repair across Gwinnett and beyond",
         hub_lede,
@@ -1533,7 +1525,7 @@ def areas_hub() -> None:
     <span class="card-link">Gwinnett County repair guide &rarr;</span>
   </a>
   <div class="area-table">{rows}</div>
-  <p class="brand-note">Outside the radius? Call anyway — we'll tell you straight whether the drive makes sense.</p>
+  <p class="brand-note">Town not on the list? Call anyway — we'll tell you straight whether the drive makes sense.</p>
 </div></section>
 {cta_band(p)}"""
     write("areas/index.html", page(
@@ -1592,25 +1584,25 @@ def city_page(c: dict) -> None:
         f'<li><a href="{url("areas/" + CITY[n]["slug"] + "-ga.html", p)}">{E(CITY[n]["name"])}, GA</a></li>'
         for n in NEARBY[c["slug"]]
     )
-    if not in_radius(c):
-        run = OUT_OF_RADIUS_RUN.get(c["slug"], "the day's north run")
+    if not on_daily_route(c):
+        run = SCHEDULED_RUN.get(c["slug"], "the day's north run")
         tier_line = f"most {c['name']} visits are booked onto {run} and confirmed by phone"
     elif c["tier"] == "core":
         tier_line = f"same-day is realistic in {c['name']} when the part is on the van"
     else:
         tier_line = f"most {c['name']} calls land same-day or the next morning"
-    if in_radius(c):
-        radius_p = (f"{E(c['name'])} sits inside our {BUSINESS['radius']}-mile service radius from Dacula, "
-                    f"in {E(county_label(c))}, so the drive is part of the job — no out-of-area surcharge.")
-        hero_tail = f"and no trip charge inside the {BUSINESS['radius']}-mile radius."
+    if on_daily_route(c):
+        route_p = (f"{E(c['name'])} sits in {E(county_label(c))}, on our regular run from Dacula — "
+                   f"the diagnostic covers the drive and the window is confirmed when you call.")
+        hero_tail = "and the diagnostic covers the trip."
     else:
-        run = OUT_OF_RADIUS_RUN.get(c["slug"], "the day's north run")
-        radius_p = (f"{E(c['name'])} sits just past our {BUSINESS['radius']}-mile radius, in {E(county_label(c))} — "
-                    f"we schedule it with {run} and confirm the window on the phone before the technician heads out.")
-        hero_tail = "and the drive is confirmed on the phone before we book."
+        run = SCHEDULED_RUN.get(c["slug"], "the day's north run")
+        route_p = (f"{E(c['name'])} runs on {run} rather than the daily Gwinnett loop — we schedule it "
+                   f"that way and confirm the window on the phone before the technician heads out.")
+        hero_tail = "and the window is confirmed when you call."
     same_day_p = ("Same-day slots depend on the route and the part. Call before noon and we'll tell you "
                   "honestly whether we can make it today, or book the next morning and hold the window."
-                  if in_radius(c) else
+                  if on_daily_route(c) else
                   f"Route days for {E(c['name'])} are set ahead, so calling early in the week gets a "
                   f"tighter window than calling the same morning. The drive and the estimate are "
                   f"confirmed before we book.")
@@ -1640,7 +1632,7 @@ def city_page(c: dict) -> None:
     <span class="eyebrow">Why us</span>
     <h2>{E(c['name'])} is on the route, not an exception.</h2>
     <p>{E(c['note'])} {cap_first(tier_line)}.</p>
-    <p>{radius_p}</p>
+    <p>{route_p}</p>
     <p>{same_day_p}</p>
     <ul class="tick-list tick-list-lg">
       <li>One technician, start to finish</li>
@@ -1760,7 +1752,7 @@ def combo_page(s: dict, c: dict) -> None:
 <section class="section"><div class="wrap page-grid">
   <div class="prose">
     <h2>{E(s['name'])} repair for {E(c['name'])} households</h2>
-    <p>A {E(s['lower'])} that fails in {E(c['name'])} fails the same way it does anywhere else — the difference is how fast someone can get to it. {E(c['name'])} sits inside our {BUSINESS['radius']}-mile radius from Dacula, with no trip charge added to the diagnostic.</p>
+    <p>A {E(s['lower'])} that fails in {E(c['name'])} fails the same way it does anywhere else — the difference is how fast someone can get to it. {E(c['name'])} is on our run from Dacula, and the diagnostic covers the trip.</p>
     <p>{E(s['intro'])}</p>
     <h2>Symptoms we fix in {E(c['name'])}</h2>
     {symptom_list(s['symptoms'], limit=8)}
@@ -1768,7 +1760,7 @@ def combo_page(s: dict, c: dict) -> None:
     <p>Parts for the major US brands ride on the van or come from a local supplier. Brand pages list the specific failures we see most.</p>
     {brand_chips(p)}
     <h2>What the visit costs</h2>
-    <p>The ${BUSINESS['fee']} diagnostic covers travel inside the radius, a full diagnosis and a written estimate. Approve the repair and the fee is credited; decline it and the ${BUSINESS['fee']} is all you owe.</p>
+    <p>The ${BUSINESS['fee']} diagnostic covers travel, a full diagnosis and a written estimate. Approve the repair and the fee is credited; decline it and the ${BUSINESS['fee']} is all you owe.</p>
     <h2>Other repairs in {E(c['name'])}</h2>
     <div class="svc-table svc-table-compact">{other_svcs}</div>
   </div>
@@ -1840,7 +1832,7 @@ def contact_page() -> None:
     <h2>What happens next</h2>
     <p>We give you an arrival window, call before heading over, and diagnose in front of you. You get a written price before any work starts. Approve it and the ${BUSINESS['fee']} diagnostic is credited to the repair.</p>
     <h2>Service area</h2>
-    <p>{oxford([E(c['name']) for c in CITIES])} — most inside a {BUSINESS['radius']}-mile radius of Dacula, a few just past it.</p>
+    <p>{oxford([E(c['name']) for c in CITIES])} — from Dacula outward, by route or by appointment.</p>
     <p><a href="{url('areas/index.html', p)}">See all service areas &rarr;</a></p>
     <h2>Email</h2>
     <p>For photos, model plates or warranty paperwork: <a href="mailto:{BUSINESS['email']}">{BUSINESS['email']}</a>. For scheduling, call — email is slower.</p>

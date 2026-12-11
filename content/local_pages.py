@@ -698,8 +698,9 @@ CITY_CONTENT = {
 
     "alpharetta": {
         "intro": (
-            "Alpharetta sits 27 miles northwest of the shop, past the edge of our everyday "
-            "service radius, so visits here are planned into a route instead of dispatched same-day."
+            "Alpharetta is 27 miles northwest of the shop, on the north-Fulton run that also "
+            "covers Johns Creek and Duluth, so visits here are planned into a route rather than "
+            "dispatched same-day."
         ),
         "paras": [
             (
@@ -766,8 +767,7 @@ CITY_CONTENT = {
                 "gets a different inspection than one that runs daily."
             ),
             (
-                "From the shop it is up I-985 to the Spout Springs exits, 33 minutes and roughly "
-                "20 miles, which keeps Flowery Branch inside the 25-mile radius and on a regular "
+                "From the shop it is up I-985 to the Spout Springs exits, 33 minutes, on the regular "
                 "Hall County loop with Buford and Sugar Hill. Flowery Branch Park, Van Pugh Park "
                 "and the historic train depot are the usual landmarks. Before the visit, empty the "
                 "machine, unlock any lake-facing gate, and have the model and serial plate "
@@ -808,9 +808,8 @@ CITY_CONTENT = {
                 "is gas, propane or electric."
             ),
             (
-                "The drive is 28 minutes and just under 20 miles, up GA-8 through Auburn and then "
-                "east on Carl Bethlehem Road, which puts Bethlehem inside the radius and on the "
-                "same loop as "
+                "The drive is 28 minutes, up GA-8 through Auburn and then east on Carl Bethlehem "
+                "Road, on the same loop as "
                 "Winder and Auburn. Bethlehem City Park, the old Bethlehem Methodist Church "
                 "grounds and Fort Yargo over in Winder are the landmarks. Parking is easy on these "
                 "roads, and a gate code or a dog in the yard is worth mentioning ahead of time. If "
@@ -826,8 +825,8 @@ CITY_CONTENT = {
 
     "cumming": {
         "intro": (
-            "Cumming is the Forsyth County seat and the only incorporated city in it, 25 miles up "
-            "GA-400, which puts it right at the edge of where we work."
+            "Cumming is the Forsyth County seat and the only incorporated city in it, up GA-400 "
+            "on the run we share with Alpharetta."
         ),
         "paras": [
             (
@@ -851,9 +850,9 @@ CITY_CONTENT = {
                 "fail at the compressor long before the cabinet shows any sign of trouble."
             ),
             (
-                "Cumming goes out on the GA-400 run, and because the drive is 45 minutes over "
-                "25.1 miles, the window is confirmed on the phone before the technician leaves the "
-                "shop rather than promised at booking. Sawnee Mountain Preserve, the Cumming "
+                "Cumming goes out on the GA-400 run, and because the drive is 45 minutes, the window "
+                "is confirmed on the phone before the technician leaves the shop rather than "
+                "promised at booking. Sawnee Mountain Preserve, the Cumming "
                 "Fairgrounds and the City Center are the landmarks, and GA-400 itself is the "
                 "variable, so a morning slot north of the exits is usually the safer bet. The "
                 "diagnostic is $65 to $75 and credited toward the repair, parts and labor are "
@@ -927,7 +926,7 @@ GWINNETT = {
             ],
         ),
         (
-            "Routes, Radius, and What to Have Ready",
+            "Routes, Drive Times, and What to Have Ready",
             [
                 (
                     "The shop sits in Dacula, on Alton Frank Way just off the GA-316 "
@@ -935,9 +934,8 @@ GWINNETT = {
                     "up I-985 to Buford and Sugar Hill, west on GA-316 and US-29 to "
                     "Lawrenceville and Lilburn, south on GA-124 and US-78 to Snellville, "
                     "Grayson and Loganville, and southwest on I-85 to Duluth, Norcross and "
-                    "Johns Creek. Everything we list sits inside a 25-mile radius, and the "
-                    "diagnostic visit covers the drive rather than adding a trip charge on "
-                    "top."
+                    "Johns Creek. The diagnostic visit covers the drive rather than adding a "
+                    "trip charge on top."
                 ),
                 (
                     "Because the routes are grouped, the useful thing you can do is give us "
@@ -955,9 +953,9 @@ GWINNETT = {
     "faq": [
         (
             "Do you charge extra for the farther parts of Gwinnett?",
-            "No. Every city on this page is inside our 25-mile service radius from Dacula, "
-            "and the $65–75 diagnostic covers the trip. If an address falls outside the radius "
-            "we say so before booking rather than adding a surcharge at the door.",
+            "No. The $65–75 diagnostic covers the trip to any address on this page. If an "
+            "address falls outside where we work, we say so before booking rather than adding a "
+            "surcharge at the door.",
         ),
         (
             "My neighborhood is on well water. Does that change the repair?",
