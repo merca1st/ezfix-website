@@ -827,21 +827,23 @@ def reviews_block(p: str) -> str:
 """
         for name, text, when, job in REVIEWS
     )
-    return f"""<section class="section section-alt" id="reviews">
+    return f"""<section class="section section-alt" id="reviews" data-carousel>
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head review-head">
       <div><span class="eyebrow">Reviews</span><h2>{E(RATING)} out of 5 from {COUNT} Google reviews.</h2></div>
-      <p class="lede">Excerpts from our Google Business Profile, newest first.
-        <a href="{E(PROFILE_URL)}" target="_blank" rel="noopener">Read all {COUNT} on Google &rarr;</a></p>
-    </div>
-    <div class="review-carousel" data-carousel>
-      <ul class="review-track" data-track tabindex="0" aria-label="Customer reviews — scroll or use the arrow buttons">
-{cards}      </ul>
-      <div class="review-nav">
-        <button type="button" class="review-btn" data-prev aria-label="Previous reviews">{CHEVRON_LEFT}</button>
-        <p class="review-status" data-status>1 of {len(REVIEWS)}</p>
-        <button type="button" class="review-btn" data-next aria-label="Next reviews">{CHEVRON_RIGHT}</button>
+      <div class="review-head-side">
+        <p class="lede">Excerpts from our Google Business Profile, newest first.
+          <a href="{E(PROFILE_URL)}" target="_blank" rel="noopener">Read all {COUNT} on Google &rarr;</a></p>
+        <div class="review-nav">
+          <button type="button" class="review-btn" data-prev aria-label="Previous reviews">{CHEVRON_LEFT}</button>
+          <p class="review-status" data-status>1&ndash;3 of {len(REVIEWS)}</p>
+          <button type="button" class="review-btn" data-next aria-label="Next reviews">{CHEVRON_RIGHT}</button>
+        </div>
       </div>
+    </div>
+    <div class="review-carousel">
+      <ul class="review-track" data-track tabindex="0" aria-label="Customer reviews — swipe, drag or use the arrow buttons">
+{cards}      </ul>
     </div>
   </div>
 </section>"""

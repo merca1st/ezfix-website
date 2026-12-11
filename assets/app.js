@@ -189,15 +189,54 @@
     prev.addEventListener("click", function () { go(-1); });
     next.addEventListener("click", function () { go(1); });
 
-    var queued = false;
+    // Mouse drag. Touch already scrolls this track natively, but a track that
+    // shows a grab cursor and ignores the mouse reads as broken on desktop.
+    var drag = null;
+
+    track.addEventListener("pointerdown", function (event) {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      drag = { x: event.clientX, left: track.scrollLeft, moved: false };
+      track.classList.add("is-dragging");
+      if (track.setPointerCapture) track.setPointerCapture(event.pointerId);
+    });
+
+    track.addEventListener("pointermove", function (event) {
+      if (!drag) return;
+      var dx = event.clientX - drag.x;
+      if (Math.abs(dx) > 4) drag.moved = true;
+      track.scrollLeft = drag.left - dx;
+    });
+
+    function endDrag(event) {
+      if (!drag) return;
+      var moved = drag.moved;
+      drag = null;
+      track.classList.remove("is-dragging");
+      if (track.releasePointerCapture && event && event.pointerId !== undefined &&
+          track.hasPointerCapture && track.hasPointerCapture(event.pointerId)) {
+        track.releasePointerCapture(event.pointerId);
+      }
+      if (moved) {
+        var max = Math.max(0, cards.length - perView());
+        current = Math.max(0, Math.min(max, Math.round(track.scrollLeft / step())));
+        track.scrollTo({
+          left: current * step(),
+          behavior: reduced.matches ? "auto" : "smooth"
+        });
+      }
+    }
+
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
+    track.addEventListener("pointerleave", endDrag);
+    track.addEventListener("dragstart", function (event) { event.preventDefault(); });
+
+    // Paint straight from the scroll event: a requestAnimationFrame hop leaves
+    // the counter stale whenever the tab is backgrounded (rAF is throttled there),
+    // and the read is three layout values on a passive listener.
     track.addEventListener("scroll", function () {
-      if (queued) return;
-      queued = true;
-      window.requestAnimationFrame(function () {
-        queued = false;
-        current = index();
-        paint();
-      });
+      current = index();
+      paint();
     }, { passive: true });
 
     window.addEventListener("resize", function () {
