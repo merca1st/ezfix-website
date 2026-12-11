@@ -1,0 +1,15 @@
+# EZ FIX — Apache rules for the Hostinger document root.
+# GitHub Pages ignores this file (it cannot do redirects or custom 404s), so the
+# canonical host and error page are only enforced in production.
+
+RewriteEngine On
+
+# 301 anything on www to the canonical apex host.
+RewriteCond %{HTTP_HOST} ^www\.ezfixpro\.net$ [NC]
+RewriteRule ^ https://ezfixpro.net%{REQUEST_URI} [L,R=301]
+
+# Serve the generated 404 page instead of the host's default error document.
+ErrorDocument 404 /404.html
+
+# Do not list directories that have no index.
+Options -Indexes

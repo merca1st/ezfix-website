@@ -414,8 +414,58 @@ def icon(name: str, cls: str = "ic") -> str:
 
 
 
-def head(path: str, title: str, desc: str, schemas: list) -> str:
+def _desc_cut(sentence: str, room: int) -> str:
+    """Cut one sentence down to `room` chars on a real clause boundary.
+
+    Only commas, semicolons and dashes count as boundaries: cutting at a bare
+    space or at "and" leaves stubs like "Same-day when the route." that read
+    worse than dropping the clause altogether.
+    """
+    if room < 24:
+        return ""
+    cut = sentence[:room]
+    for sep in (", ", "; ", " — "):
+        i = cut.rfind(sep)
+        if i > room * 0.7:
+            cut = cut[:i]
+            break
+    else:
+        return ""
+    cut = cut.rstrip(" ,;—-")
+    if not cut:
+        return ""
+    return cut if cut.endswith((".", "!", "?")) else cut + "."
+
+
+def desc_fit(text: str, limit: int = 158) -> str:
+    """Trim a meta description to `limit` characters without slicing mid-word.
+
+    Google rewrites anything much past ~160 chars, so every page gets the same
+    treatment: keep whole sentences while they fit, then spend the leftover room
+    on the next sentence cut at a clause boundary. Dropping the whole next
+    sentence would throw away the price and warranty line that every page ends
+    with — this keeps them.
+    """
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    out = ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        candidate = (out + " " + sentence).strip() if out else sentence
+        if len(candidate) <= limit:
+            out = candidate
+            continue
+        piece = _desc_cut(sentence, limit - (len(out) + 1 if out else 0))
+        if piece:
+            out = (out + " " + piece).strip() if out else piece
+        break
+    return out or text[:limit]
+
+
+def head(path: str, title: str, desc: str, schemas: list, noindex: bool = False) -> str:
     p = prefix_for(path)
+    desc = desc_fit(desc)
+    robots = '<meta name="robots" content="noindex">\n' if noindex else ""
     canonical = SITE_URL + "/" + ("" if path == "index.html" else path)
     ld = json.dumps({"@context": "https://schema.org", "@graph": schemas}, ensure_ascii=False)
     return f"""<!DOCTYPE html>
@@ -424,7 +474,7 @@ def head(path: str, title: str, desc: str, schemas: list) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title>
-<meta name="description" content="{E(desc)}">
+{robots}<meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EZ FIX Appliance Repair">
@@ -592,7 +642,8 @@ def faq_schema(faqs: list) -> dict:
 
 
 def page(path: str, title: str, desc: str, body: str, faqs: list = None,
-         crumbs: list = None, active: str = "", extra_schemas: list = None) -> str:
+         crumbs: list = None, active: str = "", extra_schemas: list = None,
+         noindex: bool = False) -> str:
     p = prefix_for(path)
     schemas = [local_business_schema()]
     if crumbs:
@@ -601,7 +652,7 @@ def page(path: str, title: str, desc: str, body: str, faqs: list = None,
         schemas.append(faq_schema(faqs))
     if extra_schemas:
         schemas.extend(extra_schemas)
-    return head(path, title, desc, schemas) + header(p, active) + body + footer(p)
+    return head(path, title, desc, schemas, noindex=noindex) + header(p, active) + body + footer(p)
 
 
 def write(path: str, content: str, priority: str = "0.6") -> None:
@@ -1731,7 +1782,9 @@ def not_found() -> None:
   <a class="btn btn-ghost" href="{url('services/index.html', p)}">All services</a></p>
 </div></section>"""
     (ROOT / "404.html").write_text(page("404.html", "Page not found | EZ FIX Appliance Repair",
-                                        "Page not found.", body), encoding="utf-8")
+                                        "The link is broken or the page moved. Start from the services "
+                                        "list or call EZ FIX appliance repair in Dacula, GA.",
+                                        body, noindex=True), encoding="utf-8")
 
 
 def sitemap() -> None:
