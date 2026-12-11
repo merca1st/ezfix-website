@@ -332,13 +332,55 @@ CITIES = [
      "note": "Inside the 25-mile radius on the Barrow County route."},
     {"slug": "johns-creek", "name": "Johns Creek", "county": "Fulton", "zips": "30022, 30097", "tier": "route",
      "note": "North Fulton — scheduled with the Duluth and Suwanee runs."},
+    {"slug": "alpharetta", "name": "Alpharetta", "county": "Fulton", "zips": "30004, 30005, 30009", "tier": "route",
+     "combos": False, "in_radius": False,
+     "note": "North Fulton — run with the Johns Creek and Duluth calls."},
+    {"slug": "flowery-branch", "name": "Flowery Branch", "county": "Hall", "zips": "30542", "tier": "route",
+     "combos": False, "in_radius": True,
+     "note": "A straight run up I-985 past Buford."},
+    {"slug": "bethlehem", "name": "Bethlehem", "county": "Barrow", "zips": "30620", "tier": "route",
+     "combos": False, "in_radius": True,
+     "note": "Up GA-316 on the Barrow County run."},
+    {"slug": "cumming", "name": "Cumming", "county": "Forsyth", "zips": "30028, 30040, 30041", "tier": "route",
+     "combos": False, "in_radius": False,
+     "note": "Forsyth County seat — scheduled on the GA-400 run."},
 ]
+
+# Towns with combos False get one city page only; their service rows and any
+# nearby links point at the city page or the service page, never at a combo
+# URL that does not exist.
+def has_combos(c: dict) -> bool:
+    return c.get("combos", True)
+
+
+def in_radius(c: dict) -> bool:
+    return c.get("in_radius", True)
+
+
+def cap_first(text: str) -> str:
+    """Uppercase only the first character.
+
+    str.capitalize() lowercases the rest of the string, which turned the city
+    name into "duluth" on every route-town page
+    ("Most duluth calls land same-day ...").
+    """
+    return text[:1].upper() + text[1:] if text else text
+
+
+
+# How an out-of-radius town gets onto the calendar (keyed by slug so the note on
+# the page matches the note in CITIES).
+OUT_OF_RADIUS_RUN = {
+    "alpharetta": "the north-Fulton calls",
+    "cumming": "the GA-400 calls",
+}
+
 
 NEARBY = {
     "dacula": ["lawrenceville", "auburn", "grayson"],
     "lawrenceville": ["dacula", "snellville", "duluth"],
-    "buford": ["sugar-hill", "dacula", "suwanee"],
-    "suwanee": ["duluth", "sugar-hill", "johns-creek"],
+    "buford": ["sugar-hill", "dacula", "flowery-branch"],
+    "suwanee": ["duluth", "sugar-hill", "cumming"],
     "sugar-hill": ["buford", "suwanee", "dacula"],
     "snellville": ["grayson", "lawrenceville", "lilburn"],
     "grayson": ["loganville", "snellville", "dacula"],
@@ -346,11 +388,15 @@ NEARBY = {
     "lilburn": ["snellville", "norcross", "lawrenceville"],
     "norcross": ["duluth", "lilburn", "johns-creek"],
     "duluth": ["suwanee", "norcross", "johns-creek"],
-    "auburn": ["dacula", "winder", "braselton"],
+    "auburn": ["dacula", "winder", "bethlehem"],
     "braselton": ["hoschton", "auburn", "winder"],
     "hoschton": ["braselton", "auburn", "winder"],
     "winder": ["auburn", "braselton", "hoschton"],
-    "johns-creek": ["duluth", "suwanee", "norcross"],
+    "johns-creek": ["duluth", "suwanee", "alpharetta"],
+    "alpharetta": ["johns-creek", "duluth", "cumming"],
+    "flowery-branch": ["buford", "sugar-hill", "suwanee"],
+    "bethlehem": ["auburn", "winder", "dacula"],
+    "cumming": ["alpharetta", "suwanee", "johns-creek"],
 }
 
 SVC = {s["slug"]: s for s in SERVICES}
@@ -680,6 +726,24 @@ def county_label(c: dict) -> str:
     return c["county"] + " County"
 
 
+def oxford(items: list) -> str:
+    """'a, b and c' — the list style the site copy uses elsewhere."""
+    items = list(items)
+    if len(items) <= 2:
+        return " and ".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def county_names() -> list:
+    """Unique counties in CITIES order, splitting 'Gwinnett and Hall' entries."""
+    names = []
+    for c in CITIES:
+        for part in c["county"].split(" and "):
+            if part not in names:
+                names.append(part)
+    return names
+
+
 def page_hero(eyebrow: str, h1: str, lede: str, chips: list = None,
               crumbs: list = None, p: str = "", aside: str = "",
               icon_name: str = "", icons: list = None) -> str:
@@ -970,7 +1034,7 @@ def brand_faqs(b: dict) -> list:
 
 CITY_FAQ_TEMPLATE = [
     ("How much does a service call cost in {city}?",
-     "$65–75 for the diagnostic visit, and {city} is inside our regular 25-mile radius, so there's no trip charge on top. The fee is credited toward the repair when you approve it."),
+     "$65–75 for the diagnostic visit, and {radius_line} The fee is credited toward the repair when you approve it."),
     ("Can you come to {city} today?",
      "Often. {tier_line} Call before noon for the best chance and we'll tell you honestly what's open."),
     ("Which appliances do you repair in {city}?",
@@ -979,11 +1043,22 @@ CITY_FAQ_TEMPLATE = [
 
 
 def city_faqs(c: dict) -> list:
-    if c["tier"] == "core":
+    if not in_radius(c):
+        run = OUT_OF_RADIUS_RUN.get(c["slug"], "the day's north run")
+        tier_line = (f"{c['name']} is booked onto {run}, so the window is confirmed on the phone "
+                     f"rather than promised same-day.")
+    elif c["tier"] == "core":
         tier_line = f"{c['name']} is one of the towns we reach first, so same-day is realistic when the part is on the van."
     else:
         tier_line = f"{c['name']} is on our regular route, so most calls there land same-day or the next morning."
-    return [(q.format(city=c["name"]), a.format(city=c["name"], tier_line=tier_line)) for q, a in CITY_FAQ_TEMPLATE]
+    if in_radius(c):
+        radius_line = f"{c['name']} is inside our regular 25-mile radius, so there's no trip charge on top."
+    else:
+        radius_line = (f"{c['name']} sits just past our regular 25-mile radius, so we confirm the drive "
+                       f"and the window on the phone before booking.")
+    return [(q.format(city=c["name"]),
+             a.format(city=c["name"], tier_line=tier_line, radius_line=radius_line))
+            for q, a in CITY_FAQ_TEMPLATE]
 
 
 COMBO_FAQ_TEMPLATE = [
@@ -1136,7 +1211,7 @@ def home_page() -> None:
       <a class="btn btn-ghost" href="{url('areas/index.html', p)}">All service areas</a>
     </div>
     <div>{area_links(p, limit=12)}
-      <a class="area-more" href="{url('areas/index.html', p)}">See all 16 areas &rarr;</a>
+      <a class="area-more" href="{url('areas/index.html', p)}">See all {len(CITIES)} areas &rarr;</a>
     </div>
   </div>
 </section>
@@ -1202,7 +1277,7 @@ def service_page(s: dict) -> None:
     p = prefix_for(path)
     faqs = service_faqs(s)
     city_links = "".join(
-        f'<li><a href="{url(f"{s["slug"]}-repair-{c["slug"]}-ga.html", p)}">{E(c["name"])}</a></li>'
+        f'<li><a href="{url(f"{s["slug"]}-repair-{c["slug"]}-ga.html" if has_combos(c) else "areas/" + c["slug"] + "-ga.html", p)}">{E(c["name"])}</a></li>'
         for c in CITIES
     )
     body = page_hero(
@@ -1225,7 +1300,7 @@ def service_page(s: dict) -> None:
     <p>We stock or source parts for the major US brands. Brand pages list the specific failures we see most.</p>
     {brand_chips(p)}
     <h2>{E(s['name'])} repair by city</h2>
-    <p>Inside the {BUSINESS['radius']}-mile radius from Dacula, we cover every town below. Each page lists the same symptoms with local scheduling notes.</p>
+    <p>On our route from Dacula — inside the {BUSINESS['radius']}-mile radius or scheduled just past it — we cover every town below. Each page lists the same symptoms with local scheduling notes.</p>
     <ul class="city-inline">{city_links}</ul>
   </div>
   <aside class="aside">
@@ -1313,7 +1388,7 @@ def brand_page(b: dict) -> None:
     <h2>Parts and lead time</h2>
     <p>Common wear parts for {E(b['name'])} — pumps, elements, igniters, lid locks and boards — are usually on the van or at a local supplier. Factory-only parts take a few business days, and you'll hear the lead time before approving the repair. The estimate says whether the part is OEM or a quality aftermarket equivalent.</p>
     <h2>Where we service {E(b['name'])}</h2>
-    <p>All {len(CITIES)} towns on our route, from Dacula out to Winder and Johns Creek.</p>
+    <p>All {len(CITIES)} towns on our route, from Dacula out to {oxford([E(x['name']) for x in CITIES[-3:]])}.</p>
     <p><a class="btn btn-ghost" href="{url('areas/index.html', p)}">Check your area</a></p>
   </div>
   <aside class="aside">
@@ -1437,9 +1512,16 @@ def areas_hub() -> None:
 </a>"""
         for c in CITIES
     )
+    n_towns = len(CITIES)
+    hub_lede = (f"{n_towns} towns across {oxford(county_names())} — most inside a "
+                f"{BUSINESS['radius']}-mile radius of Dacula, a few just past it. "
+                f"No trip charge inside the radius — the diagnostic covers the drive.")
+    hub_desc = (f"Appliance repair in {', '.join(c['name'] for c in CITIES[:5])} and "
+                f"{n_towns - 5} more towns — most inside a {BUSINESS['radius']}-mile radius "
+                f"of Dacula, GA, a few just past it.")
     body = page_hero(
         "Service area", "Appliance repair across Gwinnett and beyond",
-        f"Sixteen towns inside a {BUSINESS['radius']}-mile radius of Dacula. No trip charge inside the radius — the diagnostic covers the drive.",
+        hub_lede,
         chips=["Same-day & next-day routes", f"${BUSINESS['fee']} diagnostic — credited to the repair", "Licensed & insured"],
         crumbs=[("Home", "index.html"), ("Service areas", None)],
         p=p,
@@ -1457,7 +1539,7 @@ def areas_hub() -> None:
     write("areas/index.html", page(
         "areas/index.html",
         "Service Areas | Appliance Repair in Gwinnett County, GA | EZ FIX",
-        "Appliance repair in Dacula, Lawrenceville, Buford, Suwanee, Snellville, Duluth and 10 more towns inside a 25-mile radius of Dacula, GA.",
+        hub_desc,
         body, crumbs=[("Home", "index.html"), ("Service areas", None)], active="areas"
     ), "0.8")
 
@@ -1501,7 +1583,7 @@ def city_page(c: dict) -> None:
   {aside_html}
 </div></section>"""
     svc_rows = "".join(
-        f"""<a class="svc-row" href="{url(f"{s['slug']}-repair-{c['slug']}-ga.html", p)}">
+        f"""<a class="svc-row" href="{url(f"{s['slug']}-repair-{c['slug']}-ga.html" if has_combos(c) else f"services/{s['slug']}-repair.html", p)}">
   <span>{E(s['name'])} repair</span><span class="z">{E(s['blurb'])}</span><span class="area-arrow">&rarr;</span>
 </a>"""
         for s in SERVICES
@@ -1510,14 +1592,36 @@ def city_page(c: dict) -> None:
         f'<li><a href="{url("areas/" + CITY[n]["slug"] + "-ga.html", p)}">{E(CITY[n]["name"])}, GA</a></li>'
         for n in NEARBY[c["slug"]]
     )
-    tier_line = (f"same-day is realistic in {c['name']} when the part is on the van"
-                 if c["tier"] == "core" else
-                 f"most {c['name']} calls land same-day or the next morning")
+    if not in_radius(c):
+        run = OUT_OF_RADIUS_RUN.get(c["slug"], "the day's north run")
+        tier_line = f"most {c['name']} visits are booked onto {run} and confirmed by phone"
+    elif c["tier"] == "core":
+        tier_line = f"same-day is realistic in {c['name']} when the part is on the van"
+    else:
+        tier_line = f"most {c['name']} calls land same-day or the next morning"
+    if in_radius(c):
+        radius_p = (f"{E(c['name'])} sits inside our {BUSINESS['radius']}-mile service radius from Dacula, "
+                    f"in {E(county_label(c))}, so the drive is part of the job — no out-of-area surcharge.")
+        hero_tail = f"and no trip charge inside the {BUSINESS['radius']}-mile radius."
+    else:
+        run = OUT_OF_RADIUS_RUN.get(c["slug"], "the day's north run")
+        radius_p = (f"{E(c['name'])} sits just past our {BUSINESS['radius']}-mile radius, in {E(county_label(c))} — "
+                    f"we schedule it with {run} and confirm the window on the phone before the technician heads out.")
+        hero_tail = "and the drive is confirmed on the phone before we book."
+    same_day_p = ("Same-day slots depend on the route and the part. Call before noon and we'll tell you "
+                  "honestly whether we can make it today, or book the next morning and hold the window."
+                  if in_radius(c) else
+                  f"Route days for {E(c['name'])} are set ahead, so calling early in the week gets a "
+                  f"tighter window than calling the same morning. The drive and the estimate are "
+                  f"confirmed before we book.")
+    local_lede = (f"Every appliance below has its own page with the symptoms, brands and pricing for {E(c['name'])}. If the machine isn't listed, call and describe it."
+                  if has_combos(c) else
+                  f"Each service below has its own page with the symptoms, brands and pricing. {E(c['name'])} runs on the same visit and the same estimate. If the machine isn't listed, call and describe it.")
     body = page_hero(
         "Service area",
         f"Appliance repair in {E(c['name'])}, GA",
         E(intro) if intro else
-        f"{E(c['note'])} {tier_line.capitalize()}. Diagnostic ${BUSINESS['fee']}, credited to the repair, and no trip charge inside the {BUSINESS['radius']}-mile radius.",
+        f"{E(c['note'])} {cap_first(tier_line)}. Diagnostic ${BUSINESS['fee']}, credited to the repair, {hero_tail}",
         chips=[f"ZIP {E(c['zips'])}", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
         crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"), (f"{c['name']}, GA", None)],
         aside=dispatch_card(p),
@@ -1526,7 +1630,7 @@ def city_page(c: dict) -> None:
 <section class="section"><div class="wrap">
   <div class="section-head">
     <div><span class="eyebrow">Local repairs</span><h2>What we fix in {E(c['name'])}</h2></div>
-    <p class="lede">Every appliance below has its own page with the symptoms, brands and pricing for {E(c['name'])}. If the machine isn't listed, call and describe it.</p>
+    <p class="lede">{local_lede}</p>
   </div>
   <div class="svc-table">{svc_rows}</div>
 </div></section>
@@ -1534,10 +1638,10 @@ def city_page(c: dict) -> None:
 <section class="section section-alt"><div class="wrap split">
   <div class="prose">
     <span class="eyebrow">Why us</span>
-    <h2>{E(c['name'])} is inside the route, not an exception.</h2>
-    <p>{E(c['note'])} {tier_line.capitalize()}.</p>
-    <p>{E(c['name'])} sits inside our {BUSINESS['radius']}-mile service radius from Dacula, in {E(county_label(c))}, so the drive is part of the job — no out-of-area surcharge.</p>
-    <p>Same-day slots depend on the route and the part. Call before noon and we'll tell you honestly whether we can make it today, or book the next morning and hold the window.</p>
+    <h2>{E(c['name'])} is on the route, not an exception.</h2>
+    <p>{E(c['note'])} {cap_first(tier_line)}.</p>
+    <p>{radius_p}</p>
+    <p>{same_day_p}</p>
     <ul class="tick-list tick-list-lg">
       <li>One technician, start to finish</li>
       <li>Written estimate before any work</li>
@@ -1629,10 +1733,14 @@ def combo_page(s: dict, c: dict) -> None:
   {drive_html}
   <p>More on the town, and the other four appliances we repair there: <a href="{area_href}">{E(c['name'])} appliance repair</a>{county_tail}.</p>
 </div></section>"""
-    nearby = "".join(
-        f'<li><a href="{url(f"{s["slug"]}-repair-{CITY[n]["slug"]}-ga.html", p)}">{E(s["name"])} repair in {E(CITY[n]["name"])}</a></li>'
-        for n in NEARBY[c["slug"]]
-    )
+    def _nearby_li(n: str) -> str:
+        nc = CITY[n]
+        if has_combos(nc):
+            return (f'<li><a href="{url(f"{s["slug"]}-repair-{nc["slug"]}-ga.html", p)}">'
+                    f'{E(s["name"])} repair in {E(nc["name"])}</a></li>')
+        return (f'<li><a href="{url("areas/" + nc["slug"] + "-ga.html", p)}">'
+                f'{E(nc["name"])}, GA</a></li>')
+    nearby = "".join(_nearby_li(n) for n in NEARBY[c["slug"]])
     other_svcs = "".join(
         f'<a class="svc-row" href="{url(f"{o["slug"]}-repair-{c["slug"]}-ga.html", p)}"><span>{E(o["name"])} repair</span><span class="area-arrow">&rarr;</span></a>'
         for o in SERVICES if o["slug"] != s["slug"]
@@ -1732,7 +1840,7 @@ def contact_page() -> None:
     <h2>What happens next</h2>
     <p>We give you an arrival window, call before heading over, and diagnose in front of you. You get a written price before any work starts. Approve it and the ${BUSINESS['fee']} diagnostic is credited to the repair.</p>
     <h2>Service area</h2>
-    <p>Dacula, Lawrenceville, Buford, Suwanee, Sugar Hill, Snellville, Grayson, Loganville, Lilburn, Norcross, Duluth, Auburn, Braselton, Hoschton, Winder and Johns Creek — roughly a {BUSINESS['radius']}-mile radius from Dacula.</p>
+    <p>{oxford([E(c['name']) for c in CITIES])} — most inside a {BUSINESS['radius']}-mile radius of Dacula, a few just past it.</p>
     <p><a href="{url('areas/index.html', p)}">See all service areas &rarr;</a></p>
     <h2>Email</h2>
     <p>For photos, model plates or warranty paperwork: <a href="mailto:{BUSINESS['email']}">{BUSINESS['email']}</a>. For scheduling, call — email is slower.</p>
@@ -1805,7 +1913,8 @@ def main() -> None:
         city_page(c)
     for c in CITIES:
         for s in SERVICES:
-            combo_page(s, c)
+            if has_combos(c):
+                combo_page(s, c)
     contact_page()
     not_found()
     sitemap()

@@ -695,6 +695,176 @@ CITY_CONTENT = {
         "landmarks": ["Newtown Park", "Autrey Mill Nature Preserve", "Chattahoochee River National Recreation Area"],
         "drive": "35 min / 19.9 mi from our Dacula shop",
     },
+
+    "alpharetta": {
+        "intro": (
+            "Alpharetta sits 27 miles northwest of the shop, past the edge of our everyday "
+            "service radius, so visits here are planned into a route instead of dispatched same-day."
+        ),
+        "paras": [
+            (
+                "Windward, Crooked Creek, Glen Abbey and White Columns set the pattern on the "
+                "north side: golf-course subdivisions platted in the late 1980s and 1990s, with "
+                "big islands, 42-inch refrigerators, double ovens and paneled dishwashers, many of "
+                "them original to the house. Closer in, the townhomes and condos around Avalon and "
+                "the City Center are a decade old at most and came with drawer microwaves, "
+                "induction cooktops and stacked laundry. We take appliance repair in Alpharetta, "
+                "GA, across 30004, 30005 and 30009, and the age split matters, because a 1994 wall "
+                "oven and a 2021 built-in refrigerator column need different parts and different access."
+            ),
+            (
+                "Access is the other half of the job here. The condo and townhome buildings "
+                "usually mean a parking deck, a service elevator and a thirty-minute window to "
+                "unload, so we ask for the building name and the gate or call-box code when you "
+                "book. In the golf-course houses the kitchen is often boxed in by cabinetry, with "
+                "a refrigerator that has an inch of air on each side and a paneled dishwasher "
+                "screwed to the door front. Both have to come out before anything can be tested. "
+                "Send a photo of the opening and the model plate and we can tell you whether the "
+                "visit is one trip or two."
+            ),
+            (
+                "Alpharetta is scheduled with the north-Fulton run that also covers Johns Creek "
+                "and Duluth, and the arrival window is confirmed on the phone before the "
+                "technician heads out, since a 46-minute drive is not one to guess at. The "
+                "diagnostic is $65 to $75 and credited toward the repair, with 90 days on parts "
+                "and labor. Have the model and serial numbers handy, clear the floor in front of "
+                "the machine, and mention if the unit is gas or electric. Event traffic on Encore "
+                "Parkway near Wills Park can slow a morning, so earlier slots tend to run closer "
+                "to the stated window."
+            ),
+        ],
+        "neighborhoods": ["Windward", "Crooked Creek", "Glen Abbey", "White Columns Country Club"],
+        "landmarks": ["Wills Park", "Avalon", "Ameris Bank Amphitheatre", "Alpharetta City Center"],
+        "drive": "46 min / 27 mi from our Dacula shop",
+    },
+
+    "flowery-branch": {
+        "intro": (
+            "Flowery Branch runs along the south end of Lake Lanier, and the housing follows the "
+            "shoreline: newer subdivisions up on the ridges, older cottages down toward the water "
+            "and the depot."
+        ),
+        "paras": [
+            (
+                "Sterling on the Lake is the biggest thing in town, a master-planned community "
+                "that has been building since the mid-2000s, and South Port, The Falls, Wynfield "
+                "and Newport fill in the ridges around it. Those houses are large and recent "
+                "enough that the appliances are mostly first-generation: side-by-side "
+                "refrigerators, five-burner gas ranges, dishwashers set into the island. Old Town, "
+                "near Main Street and the railroad, is the opposite, with cottages and small "
+                "ranches from the middle of the last century. For appliance repair in Flowery "
+                "Branch, GA, 30542, that means two trucks' worth of parts on one route."
+            ),
+            (
+                "Lake houses bring their own pattern. A second refrigerator in the basement or "
+                "the boat room often sits empty for months, and the ice maker grows mold while "
+                "the condenser fan runs itself to death in an unconditioned space. Outdoor "
+                "kitchens and wet bars lose ice machines to mineral scale, since Hall County water "
+                "leaves deposits on the evaporator plate. In the full-time homes the failures are "
+                "more ordinary: dryer belts, oven ignitors, a dishwasher pump that quits "
+                "mid-cycle. We ask how often the house is occupied, because a unit that sits idle "
+                "gets a different inspection than one that runs daily."
+            ),
+            (
+                "From the shop it is up I-985 to the Spout Springs exits, 33 minutes and roughly "
+                "20 miles, which keeps Flowery Branch inside the 25-mile radius and on a regular "
+                "Hall County loop with Buford and Sugar Hill. Flowery Branch Park, Van Pugh Park "
+                "and the historic train depot are the usual landmarks. Before the visit, empty the "
+                "machine, unlock any lake-facing gate, and have the model and serial plate "
+                "readable. The streets down by the water are narrow, so a driveway with room to "
+                "turn a truck around helps. The $65 to $75 diagnostic is credited toward the "
+                "repair, and parts and labor carry a 90-day warranty."
+            ),
+        ],
+        "neighborhoods": ["Sterling on the Lake", "South Port", "The Falls", "Wynfield", "Newport"],
+        "landmarks": ["Flowery Branch Park", "Van Pugh Park", "Flowery Branch Train Depot"],
+        "drive": "33 min / 20.6 mi from our Dacula shop",
+    },
+
+    "bethlehem": {
+        "intro": (
+            "Bethlehem is a small town four miles south of Winder, most of it still farmland and "
+            "woods, with new subdivisions pushing in along the highway edges."
+        ),
+        "paras": [
+            (
+                "The town itself covers about two square miles, and three quarters of the land "
+                "around it is agricultural or forestry, so the address range is wider than the "
+                "town limits suggest. On the edges, Lokey's Landing, Grand Oaks, Casteel, Austin "
+                "Springs and Whitley Meadows have gone up in the last decade or so, and those "
+                "houses carry builder-grade refrigerators, dishwashers and ranges that are now "
+                "hitting their first real failures. Older farmhouses on acreage still have "
+                "30-inch ranges, chest freezers in the garage and a second refrigerator on the "
+                "back porch. Appliance repair in Bethlehem, GA, 30620, means working with both."
+            ),
+            (
+                "Well water is common out here, and it is the first thing we ask about. It leaves "
+                "calcium on heating elements, so dishwashers stop rinsing and washers sour "
+                "because the detergent never dissolves fully. Propane is common too, which "
+                "changes what a range or dryer needs at the orifice. In the newer subdivisions "
+                "the water is municipal and the failures run to control boards, drain pumps and "
+                "ice makers rather than scale. A house with a softener in line behaves differently "
+                "again, so tell us at booking what is treating the water and whether the appliance "
+                "is gas, propane or electric."
+            ),
+            (
+                "The drive is 28 minutes and just under 20 miles, up GA-8 through Auburn and then "
+                "east on Carl Bethlehem Road, which puts Bethlehem inside the radius and on the "
+                "same loop as "
+                "Winder and Auburn. Bethlehem City Park, the old Bethlehem Methodist Church "
+                "grounds and Fort Yargo over in Winder are the landmarks. Parking is easy on these "
+                "roads, and a gate code or a dog in the yard is worth mentioning ahead of time. If "
+                "a freezer or a second refrigerator sits in a shed or barn, make sure it can be "
+                "reached and is not blocked by equipment. The diagnostic runs $65 to $75 and is "
+                "credited toward the repair, and we warranty parts and labor for 90 days."
+            ),
+        ],
+        "neighborhoods": ["Lokey's Landing", "Grand Oaks", "Casteel", "Austin Springs", "Whitley Meadows"],
+        "landmarks": ["Bethlehem City Park", "Bethlehem Methodist Church", "Fort Yargo State Park"],
+        "drive": "28 min / 19.9 mi from our Dacula shop",
+    },
+
+    "cumming": {
+        "intro": (
+            "Cumming is the Forsyth County seat and the only incorporated city in it, 25 miles up "
+            "GA-400, which puts it right at the edge of where we work."
+        ),
+        "paras": [
+            (
+                "Forsyth grew fast in the 1990s and 2000s, and the housing shows it. Windermere, "
+                "Polo Golf and Country Club, Three Chimneys Farm and Longlake are the big names, "
+                "most of them built around golf courses and stocked with the premium side of "
+                "builder options: 48-inch ranges, built-in refrigerators, warming drawers, wine "
+                "columns. The townhomes near the City Center are newer and smaller, with stacked "
+                "laundry and counter-depth refrigerators. Appliance repair in Cumming, GA, covers "
+                "30028, 30040 and 30041, and the two housing types rarely need the same call "
+                "twice, since one is a 1998 kitchen on its second refrigerator and the other is "
+                "usually a warranty question."
+            ),
+            (
+                "Lake Lanier water is the local constant. It runs hard enough that ice makers "
+                "scale shut, dishwasher inlet screens clog, and washing machines pay for it at the "
+                "fill valve, so we test for scale before condemning a control board. Homes near "
+                "Mary Alice Park sit empty part of the year, and an idle refrigerator in an "
+                "unconditioned basement collects mold in the ice chute. Finished basements with "
+                "wet bars are common here too, and those small refrigerators and ice machines "
+                "fail at the compressor long before the cabinet shows any sign of trouble."
+            ),
+            (
+                "Cumming goes out on the GA-400 run, and because the drive is 45 minutes over "
+                "25.1 miles, the window is confirmed on the phone before the technician leaves the "
+                "shop rather than promised at booking. Sawnee Mountain Preserve, the Cumming "
+                "Fairgrounds and the City Center are the landmarks, and GA-400 itself is the "
+                "variable, so a morning slot north of the exits is usually the safer bet. The "
+                "diagnostic is $65 to $75 and credited toward the repair, parts and labor are "
+                "warranted 90 days, and a photo of the model plate ahead of time saves a return "
+                "trip."
+            ),
+        ],
+        "neighborhoods": ["Windermere", "Polo Golf and Country Club", "Three Chimneys Farm", "Longlake"],
+        "landmarks": ["Sawnee Mountain Preserve", "Cumming Fairgrounds", "Cumming City Center", "Mary Alice Park"],
+        "drive": "45 min / 25.1 mi from our Dacula shop",
+    },
 }
 
 
