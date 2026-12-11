@@ -129,4 +129,82 @@
     // let the honeypot in send.php take the hit instead of nagging real users.
     form.dataset.openedAt = String(openedAt);
   });
+
+  // Review slider. The track is a native scroll container, so without JS the
+  // cards are still reachable; with JS the arrows step one card and the status
+  // line reports where you are. No autoplay by design.
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.querySelectorAll("[data-carousel]").forEach(function (root) {
+    var track = root.querySelector("[data-track]");
+    var prev = root.querySelector("[data-prev]");
+    var next = root.querySelector("[data-next]");
+    var status = root.querySelector("[data-status]");
+    if (!track || !prev || !next) return;
+
+    var cards = Array.prototype.slice.call(track.querySelectorAll(".review-card"));
+    if (!cards.length) return;
+
+    function step() {
+      var gap = parseFloat(getComputedStyle(track).columnGap || "0") || 0;
+      return cards[0].getBoundingClientRect().width + gap;
+    }
+
+    function perView() {
+      return Math.max(1, Math.round(track.clientWidth / step()));
+    }
+
+    function index() {
+      return Math.min(cards.length - perView(), Math.round(track.scrollLeft / step()));
+    }
+
+    var current = 0;
+
+    function paint() {
+      var max = Math.max(0, cards.length - perView());
+      var atStart = track.scrollLeft <= 2;
+      var atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      prev.disabled = atStart || max === 0;
+      next.disabled = atEnd || max === 0;
+      if (status) {
+        var first = Math.min(max, index()) + 1;
+        var span = perView();
+        status.textContent = span > 1
+          ? first + "\u2013" + Math.min(cards.length, first + span - 1) + " of " + cards.length
+          : first + " of " + cards.length;
+      }
+    }
+
+    function go(direction) {
+      var max = Math.max(0, cards.length - perView());
+      // Base the move on the last target, not on scrollLeft: clicks that land
+      // mid-animation would otherwise read a half-finished position and stall.
+      current = Math.max(0, Math.min(max, current + direction));
+      track.scrollTo({
+        left: current * step(),
+        behavior: reduced.matches ? "auto" : "smooth"
+      });
+    }
+
+    prev.addEventListener("click", function () { go(-1); });
+    next.addEventListener("click", function () { go(1); });
+
+    var queued = false;
+    track.addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(function () {
+        queued = false;
+        current = index();
+        paint();
+      });
+    }, { passive: true });
+
+    window.addEventListener("resize", function () {
+      current = index();
+      paint();
+    });
+    current = index();
+    paint();
+  });
 })();

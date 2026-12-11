@@ -26,6 +26,12 @@ try:
 except Exception:  # noqa: BLE001 - optional at build time
     CITY_CONTENT, GWINNETT = {}, {}
 
+# Curated Google review excerpts, same deal: optional.
+try:
+    from content.reviews import PROFILE_URL, RATING, COUNT, REVIEWS
+except Exception:  # noqa: BLE001
+    PROFILE_URL, RATING, COUNT, REVIEWS = "", "", 0, []
+
 BUSINESS = {
     "name": "EZ FIX Appliance Repair",
     "legal": "EZ FIX LLC",
@@ -777,6 +783,70 @@ def warranty_band() -> str:
 </section>"""
 
 
+STAR_ICON = (
+    '<svg class="review-star" viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
+    '<path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z"/>'
+    "</svg>"
+)
+
+CHEVRON_LEFT = (
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
+    'focusable="false"><path d="M15 18l-6-6 6-6"/></svg>'
+)
+CHEVRON_RIGHT = (
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
+    'focusable="false"><path d="M9 6l6 6-6 6"/></svg>'
+)
+
+
+def review_stars() -> str:
+    return (
+        '<span class="review-stars" role="img" aria-label="5 out of 5 stars">'
+        + STAR_ICON * 5
+        + "</span>"
+    )
+
+
+def reviews_block(p: str) -> str:
+    """Horizontal review slider. Server-rendered cards; the arrows are a
+    progressive enhancement over native sideways scrolling, so nothing depends
+    on JS to be readable. Only ever placed on the homepage."""
+    if not REVIEWS:
+        return ""
+    cards = "".join(
+        f"""      <li class="review-card">
+        {review_stars()}
+        <blockquote>&ldquo;{E(text)}&rdquo;</blockquote>
+        <footer class="review-foot">
+          <span class="review-name">{E(name)}</span>
+          <span class="review-meta">Google review &middot; {E(when)} &middot; {E(job)}</span>
+        </footer>
+      </li>
+"""
+        for name, text, when, job in REVIEWS
+    )
+    return f"""<section class="section section-alt" id="reviews">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">Reviews</span><h2>{E(RATING)} out of 5 from {COUNT} Google reviews.</h2></div>
+      <p class="lede">Excerpts from our Google Business Profile, newest first.
+        <a href="{E(PROFILE_URL)}" target="_blank" rel="noopener">Read all {COUNT} on Google &rarr;</a></p>
+    </div>
+    <div class="review-carousel" data-carousel>
+      <ul class="review-track" data-track tabindex="0" aria-label="Customer reviews — scroll or use the arrow buttons">
+{cards}      </ul>
+      <div class="review-nav">
+        <button type="button" class="review-btn" data-prev aria-label="Previous reviews">{CHEVRON_LEFT}</button>
+        <p class="review-status" data-status>1 of {len(REVIEWS)}</p>
+        <button type="button" class="review-btn" data-next aria-label="Next reviews">{CHEVRON_RIGHT}</button>
+      </div>
+    </div>
+  </div>
+</section>"""
+
+
 def cta_band(p: str, heading: str = "Something's not working. Let's fix it today.",
              sub: str = "Call for a same-day slot, or send the form and we'll call you back.") -> str:
     return f"""<section class="cta-band">
@@ -977,6 +1047,8 @@ def home_page() -> None:
 </section>
 
 {process_block(p)}
+
+{reviews_block(p)}
 
 <section class="section">
   <div class="wrap">
