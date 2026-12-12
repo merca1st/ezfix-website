@@ -156,120 +156,17 @@ SERVICES = [
 ]
 
 BRANDS = [
-    {
-        "slug": "samsung",
-        "name": "Samsung",
-        "tagline": "French-door refrigerators, laundry pairs and ranges — control boards and ice makers included.",
-        "intro": "Samsung's French-door refrigerators are some of the most common machines in Gwinnett kitchens — and the ice maker is usually the first thing to fail. We repair Samsung refrigerators, washers, dryers, ranges and dishwashers, including the sensors and control boards behind the error codes.",
-        "issues": [
-            "Ice maker freezing over or not producing",
-            "Refrigerator not cooling, freezer still fine",
-            "Water leaking from the dispenser or defrost drain",
-            "Washer not draining or spinning (UE, 4E, 5E)",
-            "Dryer not heating or taking two cycles",
-            "Range oven not heating, burner clicking",
-        ],
-    },
-    {
-        "slug": "lg",
-        "name": "LG",
-        "tagline": "Linear compressors, inverter boards, and the laundry codes that go with them.",
-        "intro": "LG's linear compressor and inverter boards are behind a large share of the refrigerator calls we run. We diagnose LG refrigerators, laundry pairs, ranges and dishwashers — and we tell you when a compressor job is worth doing versus replacing the unit.",
-        "issues": [
-            "Linear compressor failure / not cooling",
-            "OE or UE error on the washer",
-            "Dryer not heating or taking two cycles",
-            "Ice maker and dispenser faults",
-            "Range burner or oven element failure",
-            "Dishwasher not draining",
-        ],
-    },
-    {
-        "slug": "whirlpool",
-        "name": "Whirlpool",
-        "tagline": "Cabrio washers, top-freezer fridges, and the parts we keep on the van.",
-        "intro": "Whirlpool builds some of the most repairable machines on the market, which is good news when something fails. We keep common Whirlpool parts on the van: drain pumps, lid locks, shift actuators, heating elements and control boards.",
-        "issues": [
-            "Cabrio / top-load washer not spinning or shifting",
-            "Lid lock failure and F-code errors",
-            "Dryer heating element or thermal fuse",
-            "Refrigerator evaporator fan or defrost failure",
-            "Dishwasher pump and float switch",
-            "Range igniter and oven thermostat",
-        ],
-    },
-    {
-        "slug": "ge",
-        "name": "GE",
-        "tagline": "GE and GE Profile — control boards, igniters, fans and door switches.",
-        "intro": "GE and GE Profile appliances are everywhere in this part of Georgia. The failures we see most are control boards, igniters, door switches and evaporator fans — parts we can usually get the same week.",
-        "issues": [
-            "Refrigerator not cooling or fan noise",
-            "Ice maker not filling",
-            "Oven not heating, F-code on the display",
-            "Cooktop burner or element dead",
-            "Dishwasher not draining",
-            "Washer lid lock or drain pump",
-        ],
-    },
-    {
-        "slug": "kitchenaid",
-        "name": "KitchenAid",
-        "tagline": "Dishwashers, ranges and refrigerators — pumps, latches and boards.",
-        "intro": "KitchenAid dishwashers and ranges are built well, but pumps, latches and control boards still wear out. We service the full KitchenAid line and use OEM parts where they matter.",
-        "issues": [
-            "Dishwasher not draining / standing water",
-            "Door latch or spring failure",
-            "Range oven not heating",
-            "Burner igniter clicking",
-            "Refrigerator ice maker or defrost",
-            "Dishwasher control board failure",
-        ],
-    },
-    {
-        "slug": "sub-zero",
-        "name": "Sub-Zero",
-        "tagline": "Built-in refrigeration and wine storage — sealed system work done properly.",
-        "intro": "Sub-Zero built-ins are a different class of repair: sealed systems, dual compressors, and panels that don't come off like a standard fridge. We handle diagnostics and sealed-system work on Sub-Zero refrigerators and wine storage — and we're honest when a job needs factory parts and a longer lead time.",
-        "issues": [
-            "Not cooling / one compartment warm",
-            "Compressor or sealed-system fault",
-            "Defrost and evaporator icing",
-            "Ice maker failure",
-            "Condenser and fan service",
-            "Control board or display faults",
-        ],
-    },
-    {
-        "slug": "viking",
-        "name": "Viking",
-        "tagline": "Pro-style ranges and ovens — igniters, thermostats and convection fans.",
-        "intro": "Viking ranges are heavy, precise machines — and their igniters, thermostats and convection fans fail like any other. We repair Viking ranges, ovens, cooktops and ventilation, with the care a pro-style kitchen expects.",
-        "issues": [
-            "Burner won't light / igniter clicking",
-            "Oven not heating or temperature off",
-            "Convection fan noise",
-            "Thermostat and safety valve",
-            "Griddle and broiler faults",
-            "Control board or display",
-        ],
-    },
-    {
-        "slug": "bosch",
-        "name": "Bosch",
-        "tagline": "Dishwashers first — E15, E24, drain pumps and door leaks.",
-        "intro": "Bosch dishwashers are one of the most common premium dishwashers in the area, and the E15 and E24 codes are the two calls we get most. We repair Bosch dishwashers, washers, dryers, ovens and cooktops.",
-        "issues": [
-            "E15 — water in the base",
-            "E24 — not draining",
-            "Dishes not clean / circulation pump",
-            "Door leak or latch",
-            "Washer not draining or spinning",
-            "Oven or cooktop element failure",
-        ],
-    },
-    # Added after the first eight: the copy for these lives in
-    # content/brand_pages.py (BRAND_CONTENT) and is merged in by brand_text().
+    {"slug": "samsung", "name": "Samsung"},
+    {"slug": "lg", "name": "LG"},
+    {"slug": "whirlpool", "name": "Whirlpool"},
+    {"slug": "ge", "name": "GE"},
+    {"slug": "kitchenaid", "name": "KitchenAid"},
+    {"slug": "sub-zero", "name": "Sub-Zero"},
+    {"slug": "viking", "name": "Viking"},
+    {"slug": "bosch", "name": "Bosch"},
+    # Copy for every brand lives in content/brand_pages.py (BRAND_CONTENT) and
+    # is merged in by brand_text(); a brand with no entry is skipped by
+    # live_brands() rather than rendered empty.
     {"slug": "amana", "name": "Amana"},
     {"slug": "maytag", "name": "Maytag"},
     {"slug": "jennair", "name": "JennAir"},
@@ -1515,7 +1412,7 @@ def brand_page(b: dict) -> None:
         )
         if rows:
             codes_html = ('<h2>Error codes we see</h2>\n'
-                          f'    <p>What the display is telling you on a {E(b["name"])}:</p>\n'
+                          f'    <p>What the display is telling you on your {E(b["name"])}:</p>\n'
                           f'    <ul class="tick-list">{rows}</ul>')
 
     ready = {x["slug"]: x for x in live_brands()}

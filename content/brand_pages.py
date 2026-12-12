@@ -859,4 +859,604 @@ BRAND_CONTENT = {
             ),
         ],
     },
+    "samsung": {
+        "tagline": (
+            "French-door refrigerators with ice makers that freeze over, plus laundry "
+            "that stops on a code."
+        ),
+        "intro": (
+            "The French-door refrigerator is the Samsung appliance we see most, and the "
+            "ice maker inside it is the part we replace most. The ice room sits in the "
+            "upper corner or the door, where it stays cold enough to frost over. Add "
+            "front-load laundry that throws 4E, 5E and UE, plus ranges on the same "
+            "electronics, and you have the shape of the work."
+        ),
+        "issues": [
+            "Ice maker frozen solid, no cubes",
+            "Ice room fan humming, ice clumping in the bucket",
+            "Water under the crisper drawers",
+            "Water dripping inside from the dispenser",
+            "Washer stops with 4E, 5E or UE",
+            "Oven or cooktop element dead",
+        ],
+        "paras": [
+            (
+                "The ice maker is where a Samsung French-door refrigerator usually goes "
+                "wrong. Cold air from the ice room keeps the mold at temperature, and a "
+                "small fan moves it across the coil. When that fan ices up or the drain "
+                "in the ice room clogs, water refreezes around the auger and the bucket "
+                "turns into one block. The display may show 22E, 39E or 40E, or nothing "
+                "at all. We pull the ice room cover, check the fan for frost and the "
+                "drain for ice, then test the heater and thermistor before ordering an "
+                "assembly. The maker itself is often sound."
+            ),
+            (
+                "Water on the floor or under the drawers is the second signature. It "
+                "comes from three places: the dispenser valve seeping when it should be "
+                "shut, the filter housing cracking, or the defrost drain freezing so "
+                "meltwater runs into the fridge instead of the pan. Newer models add a "
+                "fourth, the autofill pitcher, and the panel shows 76C when it senses "
+                "water in that compartment. We dry the area, watch a fill cycle, and "
+                "check the drain trough and its heater before replacing a valve that was "
+                "never the problem. A drain clip missing from the tube explains a lot of "
+                "repeat leaks."
+            ),
+            (
+                "Laundry is the other half of the calls. A front loader that stops with "
+                "4E is not getting water, 5E means it will not pump out, and UE means "
+                "the load would not balance at spin. Past eight years, UE often traces "
+                "to worn suspension or a drum bearing rather than the laundry itself. "
+                "Top-load Samsung washers use a rotor and stator instead of a belt, and "
+                "a failed stator reads like a control board until you ohm it. Send the "
+                "model and serial from the door frame, and note whether the drum turns "
+                "freely by hand."
+            ),
+        ],
+        "codes": [
+            ["4E", "washer not filling: check that both supply valves are open and the inlet screens are clear"],
+            ["5E", "washer not draining: check the drain hose for a kink and the pump filter for debris"],
+            ["UE", "unbalanced load: redistribute the laundry, then check the suspension if it repeats"],
+            ["22E", "fridge fan error: frost around the fan or a door left open, not always a failed motor"],
+        ],
+        "faq": [
+            (
+                "Why does my Samsung ice maker keep freezing into one block?",
+                "The ice room is not draining or the fan has stopped moving cold air. "
+                "Water drips into the bucket, refreezes, and welds the cubes together. A "
+                "heater, fan or drain fix is cheaper than a new ice maker, so we test "
+                "those first.",
+            ),
+            (
+                "Does a Samsung compressor failure mean a new refrigerator?",
+                "Not always. The sealed system can be repaired, but the cost is high and "
+                "the repair has to be done properly with a new drier and a deep vacuum. "
+                "On a unit past ten years we price it against replacement in writing.",
+            ),
+        ],
+    },
+    "lg": {
+        "tagline": (
+            "Linear compressors, inverter boards, and a refrigerator that warms while "
+            "the freezer holds."
+        ),
+        "intro": (
+            "LG's linear compressor is a piston driven straight by an inverter board, "
+            "with no crank or connecting rod. It runs quiet and efficient, and when it "
+            "fails the refrigerator warms while the freezer may still hold temperature. "
+            "The same inverter electronics sit behind many of the washer faults we see. "
+            "Most LG calls come down to reading what the board reports before condemning "
+            "a compressor that costs more than the food inside."
+        ),
+        "issues": [
+            "Refrigerator warm, freezer still freezing",
+            "Compressor humming or hot, no cooling",
+            "Freezer fan code on the display",
+            "Washer will not drain, OE on the panel",
+            "Washer stops on UE at the spin",
+            "Ice maker or dispenser not working",
+        ],
+        "paras": [
+            (
+                "A linear compressor moves a piston on a magnetic field, and the "
+                "inverter board shapes the current that drives it. When the winding "
+                "shorts or the piston wears, the fridge side climbs while the freezer "
+                "keeps freezing, and the compressor may be silent, humming, or too hot "
+                "to touch. The repair is a compressor and a seal kit: new grommets, a "
+                "filter drier, and a long evacuation, because moisture left in the "
+                "system kills the replacement. We measure winding resistance and check "
+                "for a ground before quoting the job. A compressor that reads good but "
+                "will not start points back at the board."
+            ),
+            (
+                "The inverter board lives in a metal box on the back of the "
+                "refrigerator, and a small LED flashes a count that tells a technician "
+                "what it sees. A board that has failed often takes the compressor with "
+                "it, so replacing the board alone is a gamble we try to avoid. Frost "
+                "tells the other story: a system low on charge shows a partial pattern "
+                "on the coil, while a fan problem leaves a full coil with no air moving "
+                "across it. Er FF means the freezer fan has stopped, not the compressor, "
+                "and it is the cheaper call by far."
+            ),
+            (
+                "On the laundry side, OE means the washer did not drain, and the answer "
+                "is usually a filter full of lint, a kinked hose, or a pump with a coin "
+                "jammed in the impeller. UE is a balance fault, and on an older front "
+                "loader it can mean the spider has cracked where the drum meets the "
+                "shaft. Dispenser and ice maker faults on LG refrigerators usually come "
+                "down to a valve or a frozen fill tube. Inverter boards and compressors "
+                "are model-specific and rarely stocked locally, so the part number "
+                "matters more than the brand."
+            ),
+        ],
+        "codes": [
+            ["OE", "washer did not drain: check the drain hose and clean the pump filter"],
+            ["UE", "unbalanced load: rearrange the load, then check the suspension and drum bearing"],
+            ["Er FF", "freezer fan motor not turning: ice or frost around the fan, or a failed motor"],
+        ],
+        "faq": [
+            (
+                "How long does an LG linear compressor repair take?",
+                "It is a sealed-system job, so the unit has to be opened, the old "
+                "compressor cut out, a new drier installed and the system evacuated. "
+                "That is most of a day, and the part is model-specific. We confirm the "
+                "compressor number and lead time before scheduling.",
+            ),
+            (
+                "Is OE always a bad drain pump on an LG washer?",
+                "No. A kinked hose, a clogged filter or a drain pipe that sits too high "
+                "will throw the same code. We check those first because they cost "
+                "nothing. If the pump runs and nothing moves, the pump or its impeller "
+                "is the next suspect.",
+            ),
+        ],
+    },
+    "whirlpool": {
+        "tagline": (
+            "Cabrio washers, dryers that lose heat, and the refrigerator parts we "
+            "already carry on the truck."
+        ),
+        "intro": (
+            "Whirlpool appliances turn up in every price bracket, and the Cabrio "
+            "top-loader is the machine we see most. The design uses a shifter and a "
+            "rotor position sensor instead of a transmission, and both fail in ways that "
+            "look like a control board. Dryers are simple and last decades. "
+            "Refrigerators, dishwashers and ranges share parts with a dozen sister "
+            "brands, which keeps most repairs to one visit."
+        ),
+        "issues": [
+            "Cabrio fills and agitates but will not spin",
+            "Lid will not lock, cycle will not start",
+            "Washer leaves water in the drum",
+            "Dryer runs but clothes stay cold and damp",
+            "Refrigerator warm, freezer still freezing",
+            "Dishwasher standing water, float switch stuck",
+        ],
+        "paras": [
+            (
+                "A Cabrio that fills and agitates but will not spin is the classic call. "
+                "The shifter sits under the basket and moves a splined hub between wash "
+                "and spin; when its teeth strip, the basket never engages. The rotor "
+                "position sensor reports where the basket is, and a bad one leaves the "
+                "control guessing. We run the diagnostic cycle, read the stored fault, "
+                "and check the hub and shifter before touching the board. F5E2 means the "
+                "lid did not lock, and F9E1 means the drain ran long. Two different "
+                "parts, two different fixes, and the code tells you which."
+            ),
+            (
+                "Whirlpool dryers are built on a platform shared with Maytag, Amana and "
+                "Roper, and the failures are the same across all of them. No heat "
+                "usually means an open thermal fuse, a burned element, or a cycling "
+                "thermostat that stopped closing. A fuse that opens is a symptom: lint "
+                "or a crushed vent caused it, and the new fuse will open again unless "
+                "the duct is cleared. Gas models add igniter and coil failures. We "
+                "measure the element, check airflow at the hood, and look at the blower "
+                "wheel for lint packed on the fins."
+            ),
+            (
+                "Kitchen calls split three ways. Top-freezer and French-door "
+                "refrigerators lose the evaporator fan or the defrost heater, and the "
+                "fridge warms while the freezer holds. Dishwashers stop draining when "
+                "the pump impeller jams or the float switch sticks, and the float is "
+                "often the cheaper of the two. Ranges need an igniter or a thermostat. "
+                "Because these parts are shared across the family, drain pumps, lid "
+                "locks, shifter assemblies, elements and fuses ride on the truck, and "
+                "most of these calls close without a second visit or an extra trip."
+            ),
+        ],
+        "codes": [
+            ["F5E2", "top-load lid will not lock: clear debris from the lock and check its harness"],
+            ["F9E1", "long drain: the water level did not drop after the pump ran"],
+            ["F8E1", "long fill: confirm both supply valves are open and the inlet screens are clear"],
+        ],
+        "faq": [
+            (
+                "Why does my Cabrio stop before the spin?",
+                "The shifter or the rotor position sensor has probably failed, so the "
+                "control cannot tell where the basket is. A worn hub causes the same "
+                "symptom. We run the diagnostic and read the stored code before "
+                "replacing either part, since they are priced differently.",
+            ),
+            (
+                "Can a Whirlpool dryer be fixed the same day?",
+                "Usually. Thermal fuses, elements, thermostats and belts are common "
+                "parts we carry. If the vent is restricted we clear it during the visit, "
+                "because a dryer that cannot move air will keep failing. Gas valve coils "
+                "are also stocked.",
+            ),
+        ],
+    },
+    "ge": {
+        "tagline": (
+            "GE and GE Profile, from the refrigerator motherboard to the oven sensor and "
+            "door switch."
+        ),
+        "intro": (
+            "GE appliances sit in a large share of Gwinnett kitchens, and the line runs "
+            "from builder-grade to the Profile models. Base units are simple and cheap "
+            "to fix. Profile adds variable-speed compressors, dual evaporators and touch "
+            "controls, and those parts are model-specific. The work we do most is "
+            "refrigerator fan and sealed-system repair, oven sensors and door locks, and "
+            "the igniters that fail on any gas range."
+        ),
+        "issues": [
+            "Refrigerator warm, freezer fine, fan noise",
+            "Frost on one corner of the evaporator only",
+            "Oven will not heat, F3 on the display",
+            "Oven door locked after self-clean",
+            "Burner clicks without lighting",
+            "Washer will not start or drain",
+        ],
+        "paras": [
+            (
+                "A GE refrigerator that stops cooling has a frost pattern worth reading. "
+                "Pull the evaporator cover in the freezer: an even layer of frost across "
+                "the coil means the sealed system is working and the fault is air, a fan "
+                "or a damper. Frost in one corner only, or none at all, points to a "
+                "charge loss. On Profile models with two evaporators, each compartment "
+                "has its own fan and thermistor, so a warm fridge with a cold freezer "
+                "can be the fresh-food fan or a stuck damper. The main board sits behind "
+                "a panel at the back, where a failing relay shows heat discoloration."
+            ),
+            (
+                "Oven faults on GE ranges are usually one of three parts. F3 means the "
+                "temperature sensor failed or its wiring opened, and the sensor is cheap "
+                "enough to replace before the control. F9 points at the door lock "
+                "circuit after a self-clean cycle, and the lock motor or its switch is "
+                "the usual culprit. F2 means the oven ran hotter than it should, which "
+                "can be a stuck relay on the board. Gas ranges add spark igniters, and a "
+                "burner that clicks without lighting has a wet or cracked one. We test "
+                "the sensor cold, then watch the oven through a full preheat."
+            ),
+            (
+                "Laundry and dishwashing round out the list. A GE washer that will not "
+                "start often has a lid switch or lid lock that no longer closes, and one "
+                "that will not drain has a pump with debris in the impeller. Dishwashers "
+                "stop mid-cycle when the float or the drain pump fails. Parts are the "
+                "easy part: GE's distribution is broad, so fans, sensors, igniters and "
+                "pumps are a day away. Profile boards and dual-evaporator parts are not, "
+                "and we check availability before promising a day. Most of these jobs "
+                "are an afternoon once the part is on the truck."
+            ),
+        ],
+        "codes": [
+            ["F3", "oven sensor failed or its wiring is open: sensor first, then the control"],
+            ["F9", "door lock circuit fault: the lock motor or its switch did not read correctly"],
+            ["F2", "oven temperature exceeded its limit: often a relay stuck closed on the board"],
+        ],
+        "faq": [
+            (
+                "What is different about GE Profile versus base GE?",
+                "Profile models carry variable-speed compressors, dual evaporators and "
+                "touch controls, and those parts are specific to the model. Base GE "
+                "refrigerators and ranges use simpler boards and shared parts. That "
+                "changes both the price and how long the repair takes.",
+            ),
+            (
+                "Should I replace the oven sensor or the control board first?",
+                "The sensor. It costs a fraction of the board, it fails more often, and "
+                "an open sensor throws the same F3. We measure its resistance at room "
+                "temperature before ordering anything, then test the board only if the "
+                "new sensor does not clear the code.",
+            ),
+        ],
+    },
+    "kitchenaid": {
+        "tagline": (
+            "Dishwashers that lose a pump, ranges that lose an oven, and the door "
+            "latches in between."
+        ),
+        "intro": (
+            "KitchenAid is Whirlpool's upmarket cooking and dishwashing line, and the "
+            "dishwasher is what most people call us about. The stainless tub and the "
+            "wash system are built to last, but the circulation pump, the drain pump and "
+            "the door latch are wear items. Ranges and built-in refrigerators share "
+            "platforms with Whirlpool, which helps on parts. What separates a good "
+            "repair here is using the OEM pump and latch rather than a copy that fits."
+        ),
+        "issues": [
+            "Dishes gritty after a full cycle",
+            "Standing water in the tub",
+            "Door will not latch or start",
+            "Oven will not heat, element cold",
+            "Burner clicks without lighting",
+            "Ice maker or defrost failure",
+        ],
+        "paras": [
+            (
+                "The circulation pump is the heart of a KitchenAid dishwasher, and when "
+                "it slows the dishes come out gritty no matter what detergent you use. "
+                "The pump and motor are one sealed assembly at the sump, and a worn "
+                "impeller or a failing winding shows up as a hum, a code, or a wash arm "
+                "that barely turns. F4E4 means the control lost communication with that "
+                "pump. The drain pump is separate and smaller, and it jams when glass or "
+                "a produce label gets into the impeller. Both pumps sit under the tub, "
+                "which comes out with the unit on its back."
+            ),
+            (
+                "The door latch is the other repeated failure. KitchenAid uses a slide "
+                "latch with a switch inside, and when the switch stops reading, the "
+                "cycle will not start and the display shows F5E1. Some owners force the "
+                "door and crack the latch body, which turns a cheap switch into a full "
+                "assembly. The control sits behind the front panel and runs the pump, "
+                "the heater and the vent. F1E1 means a relay on that board is stuck "
+                "closed, and F6E1 means the unit never filled, usually a clogged inlet "
+                "screen behind the toe panel."
+            ),
+            (
+                "Because KitchenAid sits inside Whirlpool Corporation, the parts bin is "
+                "shared. Drain pumps, heater elements, water valves and many latches "
+                "cross over with Whirlpool and Maytag dishwashers, and those are stocked "
+                "locally. Control boards and stainless door panels are "
+                "KitchenAid-specific and take longer. Ranges use the same oven controls "
+                "and igniters as the Whirlpool family, and refrigerators use the same "
+                "evaporator fans and defrost parts. On a machine past twelve years, a "
+                "pump plus a board deserves a price comparison against a new unit, and "
+                "we give you both numbers."
+            ),
+        ],
+        "codes": [
+            ["F4E4", "control lost communication with the circulation pump and motor assembly"],
+            ["F5E1", "door switch did not close: latch assembly or its harness"],
+            ["F1E1", "relay stuck closed on the electronic control board"],
+            ["F6E1", "dishwasher will not fill: check the float and the inlet valve screen"],
+        ],
+        "faq": [
+            (
+                "Are KitchenAid and Whirlpool dishwasher parts the same?",
+                "Many are. Drain pumps, heaters, valves and several latches cross over, "
+                "which keeps those repairs quick. The control board, the wash arms and "
+                "the stainless panels are KitchenAid-specific. We check the part number "
+                "against your model before ordering.",
+            ),
+            (
+                "Why do my dishes come out gritty when the dishwasher runs?",
+                "Usually the circulation pump or a clogged filter. If the wash arms turn "
+                "weakly and the filter is clean, the pump is worn and the spray pressure "
+                "is gone. That is a pump and motor assembly, not a detergent problem.",
+            ),
+        ],
+    },
+    "sub-zero": {
+        "tagline": (
+            "Built-in and column refrigeration where the sealed system and the gasket "
+            "decide the job."
+        ),
+        "intro": (
+            "Sub-Zero builds refrigerators to be serviced, not replaced. A 500 Series "
+            "built-in or a column can run for twenty-five years, and the cabinet, the "
+            "panels and the door hardware are worth more than the parts that fail. The "
+            "work is heavier than a standard refrigerator: sealed systems with two "
+            "compressors, doors that weigh as much as a person, and cabinets built "
+            "around the unit. We take those calls because the alternative is a kitchen "
+            "tear-out."
+        ),
+        "issues": [
+            "One compartment warm, the other fine",
+            "Compressor running, no cooling",
+            "Ice on the evaporator, defrost not finishing",
+            "Door gasket not sealing, condensation inside",
+            "Ice maker not filling or leaking",
+            "Condenser coil packed with dust",
+        ],
+        "paras": [
+            (
+                "Getting a Sub-Zero out is half the job. A 48-inch built-in is anchored "
+                "to the cabinet through brackets at the top and sides, plumbed to a "
+                "water line, and often trimmed with panels fitted to the unit. The "
+                "grille comes off first, then the panels, then the brackets. It takes "
+                "two people, a low lift and a floor protected with plywood. On a column, "
+                "the door and its hinges come off before the unit slides, and the weight "
+                "still makes one person a bad idea. We measure the opening and the path "
+                "to it before the day of the repair."
+            ),
+            (
+                "The sealed system is where the money goes. A 500 Series uses one "
+                "compressor for the refrigerator and another for the freezer, so a "
+                "single warm compartment can mean one failed compressor, one bad start "
+                "relay or a leak on one circuit. We check the frost pattern, the "
+                "condenser for dust, and the pressures before opening anything. A unit "
+                "that lost charge gets a leak search, a new drier and a proper "
+                "evacuation. Gaskets are the quiet failure: a door that passes the "
+                "dollar-bill test in one spot and not another leaks all day."
+            ),
+            (
+                "Columns and wine storage add their own parts. A column runs a "
+                "variable-speed compressor with a thermistor in each zone, and a warm "
+                "zone is often a damper or a fan rather than the compressor. Wine units "
+                "hold tighter temperatures and punish a drifting thermistor. Parts come "
+                "through Sub-Zero's dealer channel, so a compressor, a gasket or a "
+                "control can take several days, and panel-ready doors have to come off "
+                "without damage. Past twenty years with a failed compressor and a soft "
+                "gasket, we put both numbers side by side."
+            ),
+        ],
+        "codes": [
+        ],
+        "faq": [
+            (
+                "Can a Sub-Zero built-in be repaired without removing it?",
+                "Most fan, damper, ice maker and control work happens in place once the "
+                "grille and panels are off. Compressor and evaporator work needs the "
+                "rear accessible, and a 48-inch unit usually has to come out. We plan "
+                "the move before the visit.",
+            ),
+            (
+                "Is an older Sub-Zero worth the repair cost?",
+                "Often yes, because the cabinet and panels cost far more than the "
+                "repair. A compressor on a unit past twenty years with tired gaskets is "
+                "the case where we suggest comparing the repair against a new built-in, "
+                "in writing.",
+            ),
+        ],
+    },
+    "viking": {
+        "tagline": (
+            "Pro-style ranges, cooktops and hoods, where ignition and relay failures "
+            "lead the call list."
+        ),
+        "intro": (
+            "Viking built its reputation on the open-burner professional range, and "
+            "those ranges are still the bulk of what we see. They are heavy, gas on top "
+            "and electric in the oven, with spark ignition and a relay board that "
+            "switches the elements. The failures are mechanical: igniters that quit "
+            "after a boil-over, relays that stick after years of heat, door locks that "
+            "will not release. Parts come through Middleby's service channel now, which "
+            "shapes what we can promise."
+        ),
+        "issues": [
+            "Burner clicks but will not light",
+            "Burner lights then drops out when the knob is released",
+            "Oven never heats or heats constantly",
+            "Oven runs fifty degrees off the setting",
+            "Door will not unlock after self-clean",
+            "Hood blower weak or noisy",
+        ],
+        "paras": [
+            (
+                "Open burners on a Viking range light from a spark igniter at each "
+                "burner, fed by a module that fires them in sequence. A burner that "
+                "clicks but will not light usually has a wet or carboned igniter, a cap "
+                "that is not seated, or a port blocked by spilled food. A burner that "
+                "lights and then drops out when the knob is released points at the flame "
+                "sensor or the gas valve. We dry and test each igniter, check the spark "
+                "at the tip, and set the air shutter before replacing a module. The "
+                "simmer setting gets checked too, since a clogged port ruins it first."
+            ),
+            (
+                "The oven side is electric and runs on relays. Bake and broil elements "
+                "are switched by relays on a board behind the control panel, and after "
+                "years of heat those relays weld shut or stop closing. The result is an "
+                "oven that never heats, heats constantly, or overshoots the setting by "
+                "fifty degrees. The thermostat and the temperature sensor are separate "
+                "failures. Self-clean cycles stress the door lock motor and its switch, "
+                "and a lock that will not release leaves the oven unusable until it is "
+                "freed. We test the element, the sensor and the relay output in that "
+                "order."
+            ),
+            (
+                "Viking is owned by Middleby, and parts move through that service "
+                "network rather than a local warehouse. Igniters, spark modules, "
+                "thermostats and relays are usually available; control boards, door lock "
+                "assemblies and specialty pieces for older ranges take longer and cost "
+                "more. The ranges themselves are the other constraint. A 48-inch or "
+                "60-inch unit weighs several hundred pounds, needs a shutoff at the gas "
+                "valve, and has to come out for rear service. We plan that into the "
+                "visit, including the help needed to move it, and we service the hood "
+                "and cooktop on the same trip when the kitchen has them."
+            ),
+        ],
+        "codes": [
+        ],
+        "faq": [
+            (
+                "Why does one Viking burner click and never light?",
+                "The igniter is wet, cracked or carboned over, or the burner cap is not "
+                "seated. A boil-over is the usual cause. If the spark is strong at the "
+                "tip and the burner still will not catch, the gas valve or the burner "
+                "tube is the next check.",
+            ),
+            (
+                "How long do Viking parts take to arrive?",
+                "Common igniters, thermostats and relays move quickly through Middleby's "
+                "service network. Control boards, door lock assemblies and parts for "
+                "older ranges often take several days. We confirm the part number and "
+                "lead time before you approve the work.",
+            ),
+        ],
+    },
+    "bosch": {
+        "tagline": (
+            "Dishwashers first, then heat-pump dryers and laundry, with pumps and seals "
+            "doing most of the failing."
+        ),
+        "intro": (
+            "Bosch sells dishwashers in tiers, from Ascenta through the 300, 500 and 800 "
+            "Series to Benchmark, and the same basic wash system sits under all of them. "
+            "What changes is the quiet package, the rack hardware and the controls. The "
+            "dishwasher is the volume repair here, with drain pumps, circulation pumps "
+            "and sump seals. Bosch also builds washers, heat-pump dryers, ranges and "
+            "induction cooktops, and those bring their own diagnostics."
+        ),
+        "issues": [
+            "Water in the base, E15 on the display",
+            "Standing water, E24 or E25",
+            "Dishes cloudy, wash arms weak",
+            "Dryer runs but clothes stay damp",
+            "Washer door will not release",
+            "Cooktop zone dead or tripping the breaker",
+        ],
+        "paras": [
+            (
+                "Most Bosch dishwasher calls start with water where it should not be. "
+                "E15 means the leak sensor in the base has tripped, and the source is "
+                "usually the sump seal, a hose clamp or the circulation pump seal. E24 "
+                "and E25 mean the unit is not draining, and the first check is the "
+                "filter and the drain pump cover, not the pump itself. The circulation "
+                "pump is a sealed unit, and when it fails the wash arms lose pressure "
+                "and the dishes come out cloudy. We pull the base panel and follow the "
+                "trail before quoting anything."
+            ),
+            (
+                "Heat-pump dryers work differently from a vented dryer. They move air in "
+                "a closed loop through a condenser and an evaporator, heat it, and pull "
+                "the moisture back out, so there is no duct to clean. The trade is that "
+                "lint and dust collect in the condenser and the base filter, and a unit "
+                "that stops drying is usually restricted rather than broken. We clean "
+                "the heat exchanger, check the fan and the compressor, and test the "
+                "humidity sensor before quoting a board. Bosch ranges and cooktops add "
+                "elements and induction boards."
+            ),
+            (
+                "Bosch washers are front loaders with a door lock, a drain pump and a "
+                "drum on a spider, and the failures mirror the European design: locks "
+                "that will not release, pumps that clog, bearings that rumble. Their "
+                "dishwashers share pumps and seals across the series, which helps, but "
+                "the control boards are model-specific and rarely on a local shelf. "
+                "Induction cooktops need a power board matched to the zone count. Before "
+                "the visit, send the model and serial from the door edge or the tub "
+                "frame, and say whether the unit is on a dedicated circuit."
+            ),
+        ],
+        "codes": [
+            ["E15", "water in the base: the leak protection system has tripped, shut off the supply"],
+            ["E22", "filter blocked with food soil: remove and clean the filter"],
+            ["E25", "drain pump blocked or the pump cover is loose"],
+        ],
+        "faq": [
+            (
+                "Why does my Bosch dishwasher show E15?",
+                "The leak sensor in the base pan has detected water. Turn off the water "
+                "supply and stop running it. A technician drains the base and finds the "
+                "source, which is usually a sump seal, a hose clamp or the circulation "
+                "pump seal.",
+            ),
+            (
+                "Are Bosch dishwasher parts shared across the series?",
+                "Pumps, seals and many racks are shared from Ascenta up through "
+                "Benchmark, so those repairs are straightforward. Control boards and "
+                "display panels are model-specific. We check the number on the rating "
+                "plate before ordering.",
+            ),
+        ],
+    },
 }
