@@ -1154,7 +1154,7 @@ def home_page() -> None:
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <span class="eyebrow">Dacula, GA &middot; Gwinnett County</span>
-      <h1>Appliance repair in Dacula — <em>usually the same day.</em></h1>
+      <h1>Appliance repair in Gwinnett — <em>usually the same day.</em></h1>
       <p class="lede">Refrigerators, washers, dryers, ovens and dishwashers. One technician diagnoses the fault, quotes the repair before starting, and backs the work for 90 days.</p>
       <div class="hero-actions">
         {phone_link(p, "btn btn-primary btn-lg")}
