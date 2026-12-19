@@ -304,6 +304,11 @@ textarea:focus-visible {
   margin-top: 4px;
   text-transform: uppercase;
 }
+.logo-img {
+  display: block;
+  height: 60px;
+  width: auto;
+}
 
 .site-nav {
   display: flex;
@@ -1093,6 +1098,7 @@ textarea:focus-visible {
 .footer-brand p { margin-top: 18px; max-width: 34ch; line-height: 1.6; }
 .logo-light { color: var(--paper); }
 .logo-light .logo-sub { color: #8b8577; }
+.site-footer .logo-img { height: 96px; }
 .site-footer h3 {
   font-family: var(--body);
   font-size: 10.5px;
@@ -1181,6 +1187,7 @@ textarea:focus-visible {
 
 @media (max-width: 980px) {
   .header-inner { min-height: 66px; }
+  .logo-img { height: 52px; }
   .site-nav {
     display: none;
     position: absolute;
@@ -1258,6 +1265,7 @@ textarea:focus-visible {
   .header-inner { flex-wrap: wrap; min-height: 0; padding: 10px 0 12px; row-gap: 10px; }
   .header-actions { display: contents; }
   .logo { order: 1; flex: 1; }
+  .logo-img { height: 52px; }
   .nav-toggle { order: 2; margin-left: auto; }
   .header-phone {
     order: 3;

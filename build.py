@@ -431,6 +431,8 @@ ASSET_VERSIONS = {
     "styles.css": _asset_hash("styles.css"),
     "app.js": _asset_hash("app.js"),
     "icons/site-sprite.svg": _asset_hash("icons/site-sprite.svg"),
+    "logo.svg": _asset_hash("logo.svg"),
+    "logo-light.svg": _asset_hash("logo-light.svg"),
 }
 
 
@@ -560,8 +562,7 @@ def header(p: str, active: str = "") -> str:
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="logo" href="{url('index.html', p)}" aria-label="EZ FIX Appliance Repair — home">
-      <span class="logo-mark" aria-hidden="true">EZ</span>
-      <span class="logo-text">EZFIX<span class="logo-sub">Appliance Repair</span></span>
+      <img class="logo-img" src="{asset('logo.svg', p)}" width="60" height="60" alt="">
     </a>
     <nav class="site-nav" id="site-nav" aria-label="Primary">
       <a href="{url('services/index.html', p)}"{cls('services')}>Services</a>
@@ -595,9 +596,8 @@ def footer(p: str) -> str:
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo logo-light" href="{url('index.html', p)}">
-          <span class="logo-mark" aria-hidden="true">EZ</span>
-          <span class="logo-text">EZFIX<span class="logo-sub">Appliance Repair</span></span>
+        <a class="logo logo-light" href="{url('index.html', p)}" aria-label="EZ FIX Appliance Repair — home">
+          <img class="logo-img" src="{asset('logo-light.svg', p)}" width="96" height="96" alt="">
         </a>
         <p>Appliance repair for Dacula, Lawrenceville, Buford and the rest of Gwinnett County. Refrigerators, laundry, cooking and dishwashers.</p>
       </div>
