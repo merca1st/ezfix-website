@@ -43,6 +43,16 @@ try:
 except Exception:  # noqa: BLE001 - optional at build time
     BRAND_CONTENT = {}
 
+# Long-form service copy (blurb, intro, 10 symptoms, 3 paragraphs and 4 FAQs)
+# lives in content/service_pages.py, written separately from this generator.
+# The 5 original services keep their inline copy above; the 7 newer ones have
+# no inline text and are skipped (with one warning) until the module supplies
+# it, so the build never crashes on a missing or half-written module.
+try:
+    from content.service_pages import SERVICE_CONTENT
+except Exception:  # noqa: BLE001 - optional at build time
+    SERVICE_CONTENT = {}
+
 BUSINESS = {
     "name": "EZ FIX Appliance Repair",
     "legal": "EZ FIX LLC",
@@ -153,6 +163,17 @@ SERVICES = [
             "Detergent door not opening",
         ],
     },
+    # Copy for these seven lives in content/service_pages.py (SERVICE_CONTENT)
+    # and is merged in by service_text(); a service with no entry is skipped by
+    # live_services() rather than rendered empty. They get a service page only:
+    # no city×service combos, so combos stays False.
+    {"slug": "microwave", "name": "Microwave", "lower": "microwave", "combos": False},
+    {"slug": "stove", "name": "Stove", "lower": "stove", "combos": False},
+    {"slug": "range", "name": "Range", "lower": "range", "combos": False},
+    {"slug": "cooktop", "name": "Cooktop", "lower": "cooktop", "combos": False},
+    {"slug": "garbage-disposal", "name": "Garbage Disposal", "lower": "garbage disposal", "combos": False},
+    {"slug": "ice-maker", "name": "Ice Maker", "lower": "ice maker", "combos": False},
+    {"slug": "freezer", "name": "Freezer", "lower": "freezer", "combos": False},
 ]
 
 BRANDS = [
@@ -228,12 +249,70 @@ def live_brands() -> list:
     return _READY_BRANDS
 
 
+def service_text(s: dict) -> dict:
+    """Merged copy for one service.
+
+    Module prose wins when content/service_pages.py has an entry; otherwise the
+    service's own inline blurb/intro/symptoms are used and the module-only
+    sections (paragraphs, extra FAQs) come back empty.
+    """
+    c = SERVICE_CONTENT.get(s["slug"]) or {}
+    merged = dict(s)
+    for key in ("blurb", "intro", "symptoms"):
+        if c.get(key):
+            merged[key] = c[key]
+    merged["blurb"] = merged.get("blurb") or ""
+    merged["intro"] = merged.get("intro") or ""
+    merged["symptoms"] = merged.get("symptoms") or []
+    merged["paras"] = c.get("paras") or []
+    merged["faq"] = c.get("faq") or []
+    return merged
+
+
+def service_ready(s: dict) -> bool:
+    t = service_text(s)
+    return bool(t["blurb"] and t["intro"] and t["symptoms"])
+
+
+_READY_SERVICES = None
+
+
+def live_services() -> list:
+    """SERVICES entries with copy to render.
+
+    The 7 services added for the service-content pass have no inline text:
+    until content/service_pages.py provides it they are skipped (with one
+    warning) so the build neither crashes nor emits empty pages that nothing
+    links to.
+    """
+    global _READY_SERVICES
+    if _READY_SERVICES is None:
+        _READY_SERVICES = [s for s in SERVICES if service_ready(s)]
+        missing = [s["slug"] for s in SERVICES if s not in _READY_SERVICES]
+        if missing:
+            print(f"WARNING: no service copy for {', '.join(missing)} — skipped; "
+                  f"content/service_pages.py is missing or incomplete")
+    return _READY_SERVICES
+
+
+def has_service_combos(s: dict) -> bool:
+    """Only the original five services have city×service combo pages."""
+    return s.get("combos", True)
+
+
 SERVICE_ICONS = {
     "refrigerator": "refrigerator",
     "washer": "washer",
     "dryer": "dryer",
     "oven-stove": "oven-range",
     "dishwasher": "dishwasher",
+    "microwave": "microwave",
+    "stove": "oven-range",
+    "range": "oven-range",
+    "cooktop": "cooktop",
+    "garbage-disposal": "garbage-disposal",
+    "ice-maker": "ice-maker",
+    "freezer": "freezer",
 }
 
 ICON_LABELS = {
@@ -245,6 +324,8 @@ ICON_LABELS = {
     "cooktop": "Cooktop",
     "dishwasher": "Dishwasher",
     "microwave": "Microwave",
+    "garbage-disposal": "Garbage disposal",
+    "ice-maker": "Ice maker",
     "range-hood": "Range hood",
     "coffee-machine": "Coffee machine",
     "toaster": "Toaster",
@@ -300,8 +381,8 @@ BRAND_RELATED = {
     "lg": ["samsung"],
 }
 
-# Machines outside the five core services, shown as a "call and ask" strip.
-OTHER_ICONS = ["freezer", "cooktop", "range-hood", "microwave", "coffee-machine", "toaster", "blender"]
+# Machines outside the services, shown as a "call and ask" strip.
+OTHER_ICONS = ["range-hood", "coffee-machine", "toaster", "blender"]
 
 CITIES = [
     {"slug": "dacula", "name": "Dacula", "county": "Gwinnett", "zips": "30019", "tier": "core",
@@ -585,7 +666,7 @@ def footer(p: str) -> str:
     services = "".join(
         f'<li><a class="footer-repair" href="{url("services/" + s["slug"] + "-repair.html", p)}">'
         f'{icon(SERVICE_ICONS[s["slug"]], p, "ic ic-footer")}<span>{E(s["name"])} repair</span></a></li>'
-        for s in SERVICES
+        for s in live_services()
     )
     areas = "".join(
         f'<li><a href="{url("areas/" + c["slug"] + "-ga.html", p)}">{E(c["name"])}, GA</a></li>'
@@ -599,7 +680,7 @@ def footer(p: str) -> str:
         <a class="logo logo-light" href="{url('index.html', p)}" aria-label="EZ FIX Appliance Repair — home">
           <img class="logo-img" src="{asset('logo-light.svg', p)}" width="96" height="96" alt="">
         </a>
-        <p>Appliance repair for Dacula, Lawrenceville, Buford and the rest of Gwinnett County. Refrigerators, laundry, cooking and dishwashers.</p>
+        <p>Appliance repair for Dacula, Lawrenceville, Buford and the rest of Gwinnett County. Refrigerators, laundry, cooking, dishwashers, microwaves and disposals.</p>
       </div>
       <div>
         <h3>Repairs</h3>
@@ -793,7 +874,7 @@ def price_card(p: str, compact: bool = False) -> str:
 
 
 def booking_form(p: str) -> str:
-    service_opts = "".join(f'<option value="{s["slug"]}">{E(s["name"])}</option>' for s in SERVICES)
+    service_opts = "".join(f'<option value="{s["slug"]}">{E(s["name"])}</option>' for s in live_services())
     brand_opts = "".join(f'<option value="{b["slug"]}">{E(b["name"])}</option>' for b in live_brands())
     return f"""<form class="call-form" method="post" action="https://ezfixpro.net/send.php" data-lead-form novalidate>
   <div class="hp" aria-hidden="true">
@@ -829,12 +910,13 @@ def dispatch_card(p: str) -> str:
 
 
 def service_card(s: dict, p: str, featured: bool = False, index: int = 1) -> str:
-    syms = "".join(f"<li>{E(x)}</li>" for x in s["symptoms"][:3])
+    t = service_text(s)
+    syms = "".join(f"<li>{E(x)}</li>" for x in t["symptoms"][:3])
     return f"""<a class="service-card{' is-featured' if featured else ''}" href="{url('services/' + s['slug'] + '-repair.html', p)}">
   <span class="card-icon">{icon(SERVICE_ICONS[s["slug"]], p, "ic ic-card")}</span>
   <span class="card-index">{index:02d}</span>
   <h3>{E(s["name"])} repair</h3>
-  <p class="card-note">{E(s["blurb"])}</p>
+  <p class="card-note">{E(t["blurb"])}</p>
   <ul class="card-symptoms">{syms}</ul>
   <span class="card-link">{E(s["name"])} repair &rarr;</span>
 </a>"""
@@ -1108,8 +1190,9 @@ GWINNETT_FALLBACK = {
           f"Every town inside the Gwinnett line is on the same rate, so the "
           f"diagnostic costs the same whether you're two minutes away or on the far side of the county."]),
         ("What we repair here",
-         ["The five appliances that stop a household: refrigerators, washers, dryers, ovens and stoves, and "
-          "dishwashers — gas and electric, standard and built-in. Parts for the common failures ride on the van, "
+         ["The appliances that stop a household: refrigerators, washers, dryers, ovens and stoves, dishwashers, "
+          "microwaves, freezers, ice makers and garbage disposals — gas and electric, standard and built-in. "
+          "Parts for the common failures ride on the van, "
           "and factory parts are sourced with the lead time quoted before you approve the work."]),
     ],
     "faq": [
@@ -1137,7 +1220,7 @@ def county_service_schema(cities: list) -> dict:
         "serviceType": "Appliance repair",
         "provider": {"@id": SITE_URL + "/#business"},
         "areaServed": [{"@type": "City", "name": f"{c['name']}, GA"} for c in cities],
-        "description": ("Refrigerator, washer, dryer, oven, stove and dishwasher repair in "
+        "description": ("Refrigerator, washer, dryer, oven, stove, dishwasher, microwave and freezer repair in "
                         + ", ".join(c["name"] for c in cities) + ", GA."),
     }
 
@@ -1148,14 +1231,14 @@ def home_page() -> None:
     p = ""
     faqs = HOME_FAQ
     service_cards = "".join(
-        service_card(s, p, featured=(i == 0), index=i + 1) for i, s in enumerate(SERVICES)
+        service_card(s, p, featured=(i == 0), index=i + 1) for i, s in enumerate(live_services())
     )
     body = f"""<section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <span class="eyebrow">Dacula, GA &middot; Gwinnett County</span>
       <h1>Appliance repair in Gwinnett — <em>usually the same day.</em></h1>
-      <p class="lede">Refrigerators, washers, dryers, ovens and dishwashers. One technician diagnoses the fault, quotes the repair before starting, and backs the work for 90 days.</p>
+      <p class="lede">Refrigerators, washers, dryers, ovens, stoves, cooktops, dishwashers, microwaves, freezers, ice makers and garbage disposals. One technician diagnoses the fault, quotes the repair before starting, and backs the work for 90 days.</p>
       <div class="hero-actions">
         {phone_link(p, "btn btn-primary btn-lg")}
         <a class="btn btn-ghost" href="#services">See what we fix</a>
@@ -1176,7 +1259,7 @@ def home_page() -> None:
 <section class="section" id="services">
   <div class="wrap">
     <div class="section-head">
-      <div><span class="eyebrow">What we repair</span><h2>The five appliances that stop a household</h2></div>
+      <div><span class="eyebrow">What we repair</span><h2>The appliances that stop a household</h2></div>
       <p class="lede">Each job starts from the symptom you're seeing — not a generic tune-up. Pick the machine, or call and describe the noise.</p>
     </div>
     <div class="service-grid">{service_cards}</div>
@@ -1238,7 +1321,7 @@ def home_page() -> None:
 {cta_band(p)}
 """
     desc = ("Same-day appliance repair in Dacula, GA and across Gwinnett County. Refrigerators, washers, dryers, "
-            f"ovens and dishwashers. ${BUSINESS['fee']} diagnostic, 90-day warranty.")
+            f"ovens, dishwashers, microwaves and more. ${BUSINESS['fee']} diagnostic, 90-day warranty.")
     write("index.html", page(
         "index.html",
         "Appliance Repair in Dacula, GA | Same-Day Service | EZ FIX",
@@ -1249,14 +1332,16 @@ def home_page() -> None:
 def services_hub() -> None:
     path = "services/index.html"
     p = prefix_for(path)
+    services = live_services()
     cards = ""
-    for i, s in enumerate(SERVICES):
+    for i, s in enumerate(services):
+        t = service_text(s)
         cards += f"""<a class="hub-card" href="{url('services/' + s['slug'] + '-repair.html', p)}">
   <span class="card-icon">{icon(SERVICE_ICONS[s["slug"]], p, "ic ic-card")}</span>
   <span class="card-index">{i+1:02d}</span>
   <h2>{E(s['name'])} repair</h2>
-  <p>{E(s['blurb'])}</p>
-  <ul class="card-symptoms">{"".join(f"<li>{E(x)}</li>" for x in s["symptoms"][:4])}</ul>
+  <p>{E(t['blurb'])}</p>
+  <ul class="card-symptoms">{"".join(f"<li>{E(x)}</li>" for x in t["symptoms"][:4])}</ul>
   <span class="card-link">View {E(s['lower'])} repair &rarr;</span>
 </a>"""
     other_items = "".join(
@@ -1264,7 +1349,7 @@ def services_hub() -> None:
     ) + f"""<li class="wall-cta"><span>Not on the list?</span><a href="tel:{BUSINESS["phone_href"]}">Call {BUSINESS["phone_display"]}</a></li>"""
     body = page_hero(
         "Services", "Appliance repair services",
-        "Five appliance categories, each with the symptoms we're called for most, the brands we service and the price before work starts.",
+        f"{len(services)} appliance categories, each with the symptoms we're called for most, the brands we service and the price before work starts.",
         chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "90-day parts & labor warranty"],
         crumbs=[("Home", "index.html"), ("Services", None)],
         p=p,
@@ -1273,32 +1358,52 @@ def services_hub() -> None:
 </div></section>
 <section class="section section-alt"><div class="wrap">
   <div class="section-head">
-    <div><span class="eyebrow">Beyond the five</span><h2>If it plugs in, ask.</h2></div>
-    <p class="lede">Freezers, cooktops, range hoods, microwaves and countertop machines are the questions we get most. Not every model is a job we take — call with the make and we'll tell you straight before you book.</p>
+    <div><span class="eyebrow">Small appliances</span><h2>If it plugs in, ask.</h2></div>
+    <p class="lede">Range hoods, coffee machines, toasters and blenders are the questions we get most. Not every model is a job we take — call with the make and we'll tell you straight before you book.</p>
   </div>
   <ul class="appliance-wall">{other_items}</ul>
 </div></section>
 {cta_band(p)}"""
     write("services/index.html", page(
         "services/index.html",
-        "Appliance Repair Services | Refrigerator, Washer, Dryer, Oven, Dishwasher",
-        "Appliance repair services in Dacula, GA: refrigerator, washer, dryer, oven and stove, and dishwasher repair. $65–75 diagnostic, 90-day warranty.",
+        f"Appliance Repair Services | {len(services)} Appliance Types | EZ FIX",
+        f"Appliance repair services in Dacula, GA: refrigerator, washer, dryer, oven and stove, dishwasher, microwave, freezer and more. ${BUSINESS['fee']} diagnostic, 90-day warranty.",
         body, crumbs=[("Home", "index.html"), ("Services", None)], active="services"
     ), "0.8")
 
 
 def service_page(s: dict) -> None:
+    t = service_text(s)
     path = f"services/{s['slug']}-repair.html"
     p = prefix_for(path)
-    faqs = service_faqs(s)
+
+    # Module FAQs first, then the generic ones — same question never twice.
+    faqs, seen = [], set()
+    for q, a in list(t["faq"]) + service_faqs(t):
+        key = q.strip().lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        faqs.append((q, a))
+
+    combos = has_service_combos(s)
     city_links = "".join(
-        f'<li><a href="{url(f"{s["slug"]}-repair-{c["slug"]}-ga.html" if has_combos(c) else "areas/" + c["slug"] + "-ga.html", p)}">{E(c["name"])}</a></li>'
+        f'<li><a href="{url((s["slug"] + "-repair-" + c["slug"] + "-ga.html") if combos and has_combos(c) else "areas/" + c["slug"] + "-ga.html", p)}">{E(c["name"])}</a></li>'
         for c in CITIES
+    )
+    paras_html = ""
+    if t["paras"]:
+        paras = "".join(f"<p>{E(x)}</p>" for x in t["paras"])
+        paras_html = f'<h2>What goes wrong and how we trace it</h2>\n    {paras}'
+    city_intro = (
+        "We cover every town below — on a regular route from Dacula or by appointment. Each page lists the same symptoms with local scheduling notes."
+        if combos else
+        "We cover every town below — on a regular route from Dacula or by appointment. Each link opens the town page with the appliances we repair there, the ZIPs we cover and the local scheduling notes."
     )
     body = page_hero(
         "Service",
         f"{E(s['name'])} repair in Dacula, GA",
-        f"{E(s['blurb'])} Diagnosed on site, quoted in writing, and repaired with a {BUSINESS['warranty']} warranty on parts and labor.",
+        f"{E(t['blurb'])} Diagnosed on site, quoted in writing, and repaired with a {BUSINESS['warranty']} warranty on parts and labor.",
         chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "Licensed & insured"],
         crumbs=[("Home", "index.html"), ("Services", "services/index.html"), (f"{s['name']} repair", None)],
         aside=dispatch_card(p),
@@ -1308,14 +1413,15 @@ def service_page(s: dict) -> None:
 <section class="section"><div class="wrap page-grid">
   <div class="prose">
     <h2>What we actually fix</h2>
-    <p>{E(s['intro'])}</p>
+    <p>{E(t['intro'])}</p>
+    {paras_html}
     <h2>Common {E(s['lower'])} problems we're called for</h2>
-    {symptom_list(s['symptoms'])}
+    {symptom_list(t['symptoms'])}
     <h2>Brands we service</h2>
     <p>We stock or source parts for the major US brands. Brand pages list the specific failures we see most.</p>
     {brand_chips(p)}
     <h2>{E(s['name'])} repair by city</h2>
-    <p>We cover every town below — on a regular route from Dacula or by appointment. Each page lists the same symptoms with local scheduling notes.</p>
+    <p>{city_intro}</p>
     <ul class="city-inline">{city_links}</ul>
   </div>
   <aside class="aside">
@@ -1335,7 +1441,7 @@ def service_page(s: dict) -> None:
     write(path, page(
         path,
         f"{s['name']} Repair in Dacula, GA | EZ FIX Appliance Repair",
-        f"{s['name']} repair in Dacula, GA and across Gwinnett County. {s['blurb']} ${BUSINESS['fee']} diagnostic, 90-day warranty. Same-day when the route allows.",
+        f"{s['name']} repair in Dacula, GA and across Gwinnett County. {t['blurb']} ${BUSINESS['fee']} diagnostic, 90-day warranty. Same-day when the route allows.",
         body,
         faqs=faqs,
         crumbs=[("Home", "index.html"), ("Services", "services/index.html"), (f"{s['name']} repair", None)],
@@ -1396,7 +1502,7 @@ def brand_page(b: dict) -> None:
 
     service_links = "".join(
         f'<li><a href="{url("services/" + s["slug"] + "-repair.html", p)}">{E(s["name"])} repair</a></li>'
-        for s in SERVICES
+        for s in live_services()
     )
 
     fails_html = ""
@@ -1509,7 +1615,7 @@ def county_page() -> None:
     )
     svc_links = "".join(
         f'<li><a href="{url("services/" + s["slug"] + "-repair.html", p)}">{E(s["name"])} repair</a></li>'
-        for s in SERVICES
+        for s in live_services()
     )
     body = page_hero(
         "Service area",
@@ -1533,8 +1639,8 @@ def county_page() -> None:
 <section class="section section-alt"><div class="wrap split">
   <div class="prose">
     <span class="eyebrow">What we repair</span>
-    <h2>Five appliances, one county</h2>
-    <p>Refrigerators, washers, dryers, ovens and stoves, and dishwashers — gas and electric, standard and built-in. Each service page lists the symptoms we're called for most and the price before work starts.</p>
+    <h2>Every appliance we repair, one county</h2>
+    <p>Refrigerators, washers, dryers, ovens, stoves, cooktops, dishwashers, microwaves, freezers, ice makers and garbage disposals — gas and electric, standard and built-in. Each service page lists the symptoms we're called for most and the price before work starts.</p>
     <ul class="city-inline">{svc_links}</ul>
     <h2>Brands we service in Gwinnett</h2>
     <p>Parts for the major US brands ride on the van or come from a local supplier. Brand pages list the specific failures we see most.</p>
@@ -1554,8 +1660,8 @@ def county_page() -> None:
     write(path, page(
         path,
         "Appliance Repair in Gwinnett County, GA | EZ FIX",
-        ("Appliance repair across Gwinnett County, GA — refrigerators, washers, dryers, ovens, stoves and "
-         f"dishwashers in {len(gw)} towns including Lawrenceville, Buford, Suwanee, Duluth and Norcross. "
+        ("Appliance repair across Gwinnett County, GA — refrigerators, washers, dryers, ovens, stoves, "
+         f"dishwashers, microwaves and freezers in {len(gw)} towns including Lawrenceville, Buford, Suwanee, Duluth and Norcross. "
          f"${BUSINESS['fee']} diagnostic, 90-day warranty."),
         body,
         faqs=faqs,
@@ -1645,12 +1751,15 @@ def city_page(c: dict) -> None:
   </div>
   {aside_html}
 </div></section>"""
-    svc_rows = "".join(
-        f"""<a class="svc-row" href="{url(f"{s['slug']}-repair-{c['slug']}-ga.html" if has_combos(c) else f"services/{s['slug']}-repair.html", p)}">
-  <span>{E(s['name'])} repair</span><span class="z">{E(s['blurb'])}</span><span class="area-arrow">&rarr;</span>
+    svc_rows = ""
+    for s in live_services():
+        t = service_text(s)
+        combo = has_service_combos(s) and has_combos(c)
+        href = (f"{s['slug']}-repair-{c['slug']}-ga.html" if combo
+                else f"services/{s['slug']}-repair.html")
+        svc_rows += f"""<a class="svc-row" href="{url(href, p)}">
+  <span>{E(s['name'])} repair</span><span class="z">{E(t['blurb'])}</span><span class="area-arrow">&rarr;</span>
 </a>"""
-        for s in SERVICES
-    )
     nearby = "".join(
         f'<li><a href="{url("areas/" + CITY[n]["slug"] + "-ga.html", p)}">{E(CITY[n]["name"])}, GA</a></li>'
         for n in NEARBY[c["slug"]]
@@ -1756,7 +1865,7 @@ def city_page(c: dict) -> None:
     write(path, page(
         path,
         f"Appliance Repair in {c['name']}, GA | EZ FIX",
-        f"Appliance repair in {c['name']}, GA ({c['zips']}). Refrigerators, washers, dryers, ovens and dishwashers. ${BUSINESS['fee']} diagnostic, 90-day warranty. Same-day when the route allows.",
+        f"Appliance repair in {c['name']}, GA ({c['zips']}). Refrigerators, washers, dryers, ovens, dishwashers, microwaves and more. ${BUSINESS['fee']} diagnostic, 90-day warranty. Same-day when the route allows.",
         body,
         faqs=faqs,
         crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"), (f"{c['name']}, GA", None)],
@@ -1767,6 +1876,7 @@ def city_page(c: dict) -> None:
 def combo_page(s: dict, c: dict) -> None:
     p = ""
     path = f"{s['slug']}-repair-{c['slug']}-ga.html"
+    st = service_text(s)
     faqs = [(q.format(service=s["lower"], city=c["name"]), a.format(service=s["lower"], city=c["name"])) for q, a in COMBO_FAQ_TEMPLATE]
     content = CITY_CONTENT.get(c["slug"]) or {}
     area_href = url("areas/" + c["slug"] + "-ga.html", p)
@@ -1794,7 +1904,7 @@ def combo_page(s: dict, c: dict) -> None:
   {city_paras}
   {place_html}
   {drive_html}
-  <p>More on the town, and the other four appliances we repair there: <a href="{area_href}">{E(c['name'])} appliance repair</a>{county_tail}.</p>
+  <p>More on the town, and the other appliances we repair there: <a href="{area_href}">{E(c['name'])} appliance repair</a>{county_tail}.</p>
 </div></section>"""
     def _nearby_li(n: str) -> str:
         nc = CITY[n]
@@ -1806,7 +1916,7 @@ def combo_page(s: dict, c: dict) -> None:
     nearby = "".join(_nearby_li(n) for n in NEARBY[c["slug"]])
     other_svcs = "".join(
         f'<a class="svc-row" href="{url(f"{o["slug"]}-repair-{c["slug"]}-ga.html", p)}"><span>{E(o["name"])} repair</span><span class="area-arrow">&rarr;</span></a>'
-        for o in SERVICES if o["slug"] != s["slug"]
+        for o in live_services() if o["slug"] != s["slug"] and has_service_combos(o)
     )
     tier_line = (f"Most {c['name']} visits get same-day slots when you call before noon."
                  if c["tier"] == "core" else
@@ -1814,7 +1924,7 @@ def combo_page(s: dict, c: dict) -> None:
     body = page_hero(
         f"{c['name']}, GA",
         f"{E(s['name'])} repair in {E(c['name'])}, GA",
-        f"{E(s['blurb'])} {tier_line} Diagnostic ${BUSINESS['fee']}, credited toward the repair when you approve it.",
+        f"{E(st['blurb'])} {tier_line} Diagnostic ${BUSINESS['fee']}, credited toward the repair when you approve it.",
         chips=[f"ZIP {E(c['zips'])}", "Same-day when the route allows", "90-day parts & labor warranty"],
         crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"),
                 (f"{c['name']}, GA", f"areas/{c['slug']}-ga.html"), (f"{s['name']} repair", None)],
@@ -1824,9 +1934,9 @@ def combo_page(s: dict, c: dict) -> None:
   <div class="prose">
     <h2>{E(s['name'])} repair for {E(c['name'])} households</h2>
     <p>A {E(s['lower'])} that fails in {E(c['name'])} fails the same way it does anywhere else — the difference is how fast someone can get to it. {E(c['name'])} is on our run from Dacula, and the diagnostic covers the trip.</p>
-    <p>{E(s['intro'])}</p>
+    <p>{E(st['intro'])}</p>
     <h2>Symptoms we fix in {E(c['name'])}</h2>
-    {symptom_list(s['symptoms'], limit=8)}
+    {symptom_list(st['symptoms'], limit=8)}
     <h2>Brands we service in {E(c['name'])}</h2>
     <p>Parts for the major US brands ride on the van or come from a local supplier. Brand pages list the specific failures we see most.</p>
     {brand_chips(p)}
@@ -1965,7 +2075,7 @@ def main() -> None:
     PAGES.clear()
     home_page()
     services_hub()
-    for s in SERVICES:
+    for s in live_services():
         service_page(s)
     brands_hub()
     for b in live_brands():
@@ -1975,8 +2085,8 @@ def main() -> None:
     for c in CITIES:
         city_page(c)
     for c in CITIES:
-        for s in SERVICES:
-            if has_combos(c):
+        for s in live_services():
+            if has_service_combos(s) and has_combos(c):
                 combo_page(s, c)
     contact_page()
     not_found()

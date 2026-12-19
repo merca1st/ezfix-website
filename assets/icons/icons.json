@@ -70,5 +70,17 @@
     "label": "Blender",
     "file": "blender.svg",
     "sprite": "icon-blender"
+  },
+  {
+    "slug": "garbage-disposal",
+    "label": "Garbage Disposal",
+    "file": "garbage-disposal.svg",
+    "sprite": "icon-garbage-disposal"
+  },
+  {
+    "slug": "ice-maker",
+    "label": "Ice Maker",
+    "file": "ice-maker.svg",
+    "sprite": "icon-ice-maker"
   }
 ]

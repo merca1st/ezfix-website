@@ -85,6 +85,17 @@ ICONS = [
     <path d="M10 14h4"/>
     <path d="M9 17v2.5M15 17v2.5"/>
     <path d="M12 2v1"/>"""),
+    ("garbage-disposal", "Garbage Disposal", """
+    <ellipse cx="12" cy="4.5" rx="5" ry="1.6"/>
+    <path d="M10.2 6v2.6h3.6V6"/>
+    <rect x="7" y="8.6" width="10" height="9" rx="2"/>
+    <path d="M7 12.2h10"/>
+    <path d="M12 17.6v3"/>"""),
+    ("ice-maker", "Ice Maker", """
+    <rect x="7" y="2.6" width="4" height="4" rx="0.7"/>
+    <rect x="13" y="2.6" width="4" height="4" rx="0.7"/>
+    <path d="M4.6 9h14.8l-1.3 10.1a1.6 1.6 0 0 1-1.6 1.4H7.5a1.6 1.6 0 0 1-1.6-1.4L4.6 9z"/>
+    <rect x="9.8" y="12.4" width="4.4" height="4.4" rx="0.7"/>"""),
 ]
 
 SVG_ATTRS = ('xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
@@ -227,7 +238,7 @@ def write_preview():
     <div class="brand"><span class="mark">EZ</span><div class="word">EZFIX<span class="sub">APPLIANCE REPAIR · ICON SET</span></div></div>
     <span class="eyebrow">Brand assets · v1</span>
     <h1>Иконки бытовой техники</h1>
-    <p class="lede">12 линейных иконок для сайта EZFIX: услуги, бренды и зоны выезда. Единая сетка 24×24, штрих 1.7, цвет наследуется через currentColor.</p>
+    <p class="lede">{len(ICONS)} линейных иконок для сайта EZFIX: услуги, бренды и зоны выезда. Единая сетка 24×24, штрих 1.7, цвет наследуется через currentColor.</p>
     <div class="meta"><span>24 × 24 grid</span><span>Stroke 1.7</span><span>currentColor</span><span>SVG</span></div>
   </div>
 </header>

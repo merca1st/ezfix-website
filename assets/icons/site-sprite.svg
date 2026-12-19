@@ -104,6 +104,21 @@
     <path d="M9 17v2.5M15 17v2.5"/>
     <path d="M12 2v1"/>
   </symbol>
+<symbol id="icon-garbage-disposal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <title>Garbage Disposal</title>
+    <ellipse cx="12" cy="4.5" rx="5" ry="1.6"/>
+    <path d="M10.2 6v2.6h3.6V6"/>
+    <rect x="7" y="8.6" width="10" height="9" rx="2"/>
+    <path d="M7 12.2h10"/>
+    <path d="M12 17.6v3"/>
+  </symbol>
+<symbol id="icon-ice-maker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <title>Ice Maker</title>
+    <rect x="7" y="2.6" width="4" height="4" rx="0.7"/>
+    <rect x="13" y="2.6" width="4" height="4" rx="0.7"/>
+    <path d="M4.6 9h14.8l-1.3 10.1a1.6 1.6 0 0 1-1.6 1.4H7.5a1.6 1.6 0 0 1-1.6-1.4L4.6 9z"/>
+    <rect x="9.8" y="12.4" width="4.4" height="4.4" rx="0.7"/>
+  </symbol>
 
   <!-- UI icons (16-20 px, currentColor) -->
   <symbol id="ico-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
