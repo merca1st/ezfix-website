@@ -10,7 +10,7 @@ the COUNT/RATING figures in step with the profile.
 
 PROFILE_URL = "https://maps.google.com/?cid=15711213794097606959"
 RATING = "5.0"
-COUNT = 327
+COUNT = 332
 
 # name, excerpt, month shown on the card, what the job was
 REVIEWS = [

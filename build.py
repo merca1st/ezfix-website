@@ -753,7 +753,7 @@ def local_business_schema() -> dict:
             "closes": "19:00",
         },
         "description": "Appliance repair in Dacula, GA and across Gwinnett County: refrigerators, freezers, washers, dryers, ovens, stoves, ranges, cooktops, dishwashers, microwaves, ice makers and garbage disposals.",
-        "sameAs": ["https://maps.google.com/?cid=15705471103118201135"],
+        "sameAs": ["https://maps.google.com/?cid=15711213794097606959"],
     }
 
 
