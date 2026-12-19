@@ -1,6 +1,6 @@
 /* Self-hosted Barlow / Barlow Condensed (SIL OFL 1.1, google/fonts).
    Latin + latin-ext subsets only; the browser fetches a subset only when a
-   character needs it, so English pages download the six latin files. */
+   character needs it, so English pages download only the five latin files in use. */
 @font-face {
   font-family: 'Barlow';
   font-style: normal;
@@ -47,22 +47,6 @@
   font-weight: 600;
   font-display: swap;
   src: url(fonts/barlow-600-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(fonts/barlow-condensed-500-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(fonts/barlow-condensed-500-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -297,7 +281,7 @@ textarea:focus-visible {
 .logo-sub {
   display: block;
   font-family: var(--body);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.22em;
   color: var(--muted);
@@ -413,7 +397,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.17em;
   text-transform: uppercase;
@@ -451,7 +435,7 @@ textarea:focus-visible {
 .call-form label {
   display: block;
   margin-bottom: 12px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -635,7 +619,7 @@ textarea:focus-visible {
   border-radius: 2px;
 }
 .price-label {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -713,7 +697,7 @@ textarea:focus-visible {
   letter-spacing: 0.02em;
 }
 .brand-grid small {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -916,17 +900,19 @@ textarea:focus-visible {
 .chip-row li {
   padding: 7px 11px;
   border: 1px solid rgba(21, 23, 27, 0.22);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--ink);
 }
 .chip-row-links .chip {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid rgba(21, 23, 27, 0.25);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1101,7 +1087,7 @@ textarea:focus-visible {
 .site-footer .logo-img { height: 96px; }
 .site-footer h3 {
   font-family: var(--body);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1249,7 +1235,7 @@ textarea:focus-visible {
   .footer-brand p { max-width: 42ch; }
   .footer-bottom { margin-top: 36px; }
   .mobile-call { display: flex; }
-  body { padding-bottom: 60px; }
+  body { padding-bottom: 62px; }
   .aside { top: auto; }
   .section-tight { padding: 48px 0; }
   .dark-band { padding: 56px 0; }

@@ -4,9 +4,39 @@
 
 RewriteEngine On
 
-# 301 anything on www to the canonical apex host.
+# 301 duplicate index URLs to their directory canonical, keeping the query string.
+# Absolute targets also collapse any wrong scheme/host into a single hop.
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^index\.html$ https://ezfixpro.net/ [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+services/index\.html[\s?] [NC]
+RewriteRule ^services/index\.html$ https://ezfixpro.net/services/ [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+brands/index\.html[\s?] [NC]
+RewriteRule ^brands/index\.html$ https://ezfixpro.net/brands/ [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+areas/index\.html[\s?] [NC]
+RewriteRule ^areas/index\.html$ https://ezfixpro.net/areas/ [R=301,L]
+
+# One-hop 301 to the canonical https://ezfixpro.net host for every
+# non-canonical scheme/host combination:
+#   http://www.ezfixpro.net/...   -> https://ezfixpro.net/...
+#   http://ezfixpro.net/...       -> https://ezfixpro.net/...
+#   https://www.ezfixpro.net/...  -> https://ezfixpro.net/...
+#   https://ezfixpro.net/...      -> served as-is
+# %{REQUEST_URI} is the path only; mod_rewrite appends the original query string.
+RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\.ezfixpro\.net$ [NC]
 RewriteRule ^ https://ezfixpro.net%{REQUEST_URI} [L,R=301]
+
+<IfModule mod_headers.c>
+  # HTML is rebuilt on deploys: let browsers revalidate after 10 minutes.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=600, must-revalidate"
+  </FilesMatch>
+  # HSTS for this host only (no includeSubDomains, no preload).
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
 
 # Serve the generated 404 page instead of the host's default error document.
 ErrorDocument 404 /404.html

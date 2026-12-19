@@ -494,8 +494,23 @@ def prefix_for(path: str) -> str:
     return "" if "/" not in path else "../" * path.count("/")
 
 
+def public_path(path: str) -> str:
+    """Public URL path for a built file: hubs use their directory form.
+
+    'index.html' -> '' (the site root), 'services/index.html' -> 'services/',
+    every other file keeps its path unchanged.
+    """
+    if path == "index.html":
+        return ""
+    if path.endswith("/index.html"):
+        return path[: -len("index.html")]
+    return path
+
+
 def url(path: str, p: str) -> str:
-    return p + path
+    if path == "index.html":
+        return p if p else "./"
+    return p + public_path(path)
 
 
 def _asset_hash(name: str) -> str:
@@ -600,7 +615,7 @@ def head(path: str, title: str, desc: str, schemas: list, noindex: bool = False)
     p = prefix_for(path)
     desc = desc_fit(desc)
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
-    canonical = SITE_URL + "/" + ("" if path == "index.html" else path)
+    canonical = SITE_URL + "/" + public_path(path)
     ld = json.dumps({"@context": "https://schema.org", "@graph": schemas}, ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -737,7 +752,8 @@ def local_business_schema() -> dict:
             "opens": "08:00",
             "closes": "19:00",
         },
-        "description": "Appliance repair in Dacula, GA and across Gwinnett County: refrigerators, washers, dryers, ovens, stoves and dishwashers.",
+        "description": "Appliance repair in Dacula, GA and across Gwinnett County: refrigerators, freezers, washers, dryers, ovens, stoves, ranges, cooktops, dishwashers, microwaves, ice makers and garbage disposals.",
+        "sameAs": ["https://maps.google.com/?cid=15705471103118201135"],
     }
 
 
@@ -750,7 +766,7 @@ def breadcrumb_schema(crumbs: list, path: str) -> dict:
             "@type": "ListItem",
             "position": i,
             "name": label,
-            "item": SITE_URL + "/" + ("" if target == "index.html" else target),
+            "item": SITE_URL + "/" + public_path(target),
         })
     return {"@type": "BreadcrumbList", "itemListElement": items}
 
@@ -1168,6 +1184,51 @@ COMBO_FAQ_TEMPLATE = [
 ]
 
 
+def services_hub_faqs() -> list:
+    return [
+        ("Which appliances does EZ FIX repair?",
+         "All 12 categories listed on this page: refrigerators, freezers, washers, dryers, ovens, stoves, ranges, cooktops, dishwashers, microwaves, ice makers and garbage disposals — gas and electric, standard and built-in."),
+        ("Do you repair both gas and electric appliances?",
+         f"Yes — gas and electric ranges, ovens, dryers and cooktops are all on the route, and the diagnostic is ${BUSINESS['fee']} whichever fuel type you have. Tell us the fuel type when you call so we send the right parts."),
+        ("How does the diagnostic work?",
+         f"The diagnostic visit is ${BUSINESS['fee']}. It covers travel, testing the machine on site and a written estimate before any work starts. Approve the repair and the fee is credited toward the bill; decline it and that fee is all you owe. The work carries a {BUSINESS['warranty']} parts and labor warranty."),
+    ]
+
+
+def areas_hub_faqs() -> list:
+    return [
+        ("Do you cover my town?",
+         f"If it's one of the {len(CITIES)} towns listed on this page, yes — across {oxford(county_names())} counties. If your town isn't on the list, call and we'll tell you straight whether it's on the route."),
+        ("Does the diagnostic cost more for a town further out?",
+         f"The diagnostic is ${BUSINESS['fee']} and covers the drive; it's credited toward the repair when you approve it. The visit window and the drive are confirmed on the phone before we book."),
+        ("How is the arrival window set?",
+         "The route decides it: towns on the daily loop usually get same-day or next morning, while towns on a scheduled run like Alpharetta or Cumming are booked onto that run and the window is confirmed on the phone before we head out."),
+    ]
+
+
+def brands_hub_faqs() -> list:
+    n = len(live_brands())
+    return [
+        ("Where do I find the model number?",
+         "On the sticker inside the refrigerator door, behind the washer's lid, or on the dryer door frame. A photo of the rating plate helps us confirm the exact part before the visit."),
+        ("Do you service built-in and pro-style brands?",
+         "Yes — Sub-Zero, Wolf, Thermador, Viking, JennAir and GE Monogram each have a page here, alongside the major US brands. Built-in units many shops decline are part of the regular work."),
+        ("What if my brand isn't listed?",
+         f"{n} brands have their own page here, and Miele and Kenmore are also serviced. If yours isn't listed, call with the make and model and we'll tell you straight whether it's a job we take."),
+    ]
+
+
+def contact_faqs() -> list:
+    return [
+        ("What should I have ready when I call?",
+         "The appliance type and brand, the model number if you can find it, what it's doing — noise, leak, error code, no heat — and your ZIP code and best callback number."),
+        ("What are your hours?",
+         f"{BUSINESS['hours']}. Call for the fastest response during those hours; the form is for callbacks, and email is slower than the phone."),
+        ("What happens after I send the form?",
+         f"We call back with an arrival window and confirm it on the phone before the technician heads out. The ${BUSINESS['fee']} diagnostic covers travel, testing on site and a written estimate; approve the repair and the fee is credited toward the bill."),
+    ]
+
+
 # ---------------------------------------------------------------- Gwinnett County
 
 def gwinnett_cities() -> list:
@@ -1222,6 +1283,20 @@ def county_service_schema(cities: list) -> dict:
         "areaServed": [{"@type": "City", "name": f"{c['name']}, GA"} for c in cities],
         "description": ("Refrigerator, washer, dryer, oven, stove, dishwasher, microwave and freezer repair in "
                         + ", ".join(c["name"] for c in cities) + ", GA."),
+    }
+
+
+def service_page_schema(s: dict, path: str, area_cities: list, area_label: str) -> dict:
+    """Service schema for a service page or a city×service combo page: its own
+    @id, provider pointing at the LocalBusiness node."""
+    return {
+        "@type": "Service",
+        "@id": SITE_URL + "/" + public_path(path) + "#service",
+        "name": f"{s['name']} repair in {area_label}, GA",
+        "serviceType": f"{s['name']} repair",
+        "provider": {"@id": SITE_URL + "/#business"},
+        "areaServed": [{"@type": "City", "name": f"{c['name']}, GA"} for c in area_cities],
+        "description": service_text(s)["blurb"],
     }
 
 
@@ -1325,7 +1400,7 @@ def home_page() -> None:
     write("index.html", page(
         "index.html",
         "Appliance Repair in Dacula, GA | Same-Day Service | EZ FIX",
-        desc, body, faqs=faqs, active="home"
+        desc, body, faqs=faqs, crumbs=[("Home", None)], active="home"
     ), "1.0")
 
 
@@ -1347,6 +1422,7 @@ def services_hub() -> None:
     other_items = "".join(
         f'<li>{icon(i, p, "ic ic-wall")}<span>{E(ICON_LABELS[i])}</span></li>' for i in OTHER_ICONS
     ) + f"""<li class="wall-cta"><span>Not on the list?</span><a href="tel:{BUSINESS["phone_href"]}">Call {BUSINESS["phone_display"]}</a></li>"""
+    faqs = services_hub_faqs()
     body = page_hero(
         "Services", "Appliance repair services",
         f"{len(services)} appliance categories, each with the symptoms we're called for most, the brands we service and the price before work starts.",
@@ -1363,12 +1439,13 @@ def services_hub() -> None:
   </div>
   <ul class="appliance-wall">{other_items}</ul>
 </div></section>
+{faq_block(faqs, p)}
 {cta_band(p)}"""
     write("services/index.html", page(
         "services/index.html",
         f"Appliance Repair Services | {len(services)} Appliance Types | EZ FIX",
         f"Appliance repair services in Dacula, GA: refrigerator, washer, dryer, oven and stove, dishwasher, microwave, freezer and more. ${BUSINESS['fee']} diagnostic, 90-day warranty.",
-        body, crumbs=[("Home", "index.html"), ("Services", None)], active="services"
+        body, faqs=faqs, crumbs=[("Home", "index.html"), ("Services", None)], active="services"
     ), "0.8")
 
 
@@ -1400,9 +1477,10 @@ def service_page(s: dict) -> None:
         if combos else
         "We cover every town below — on a regular route from Dacula or by appointment. Each link opens the town page with the appliances we repair there, the ZIPs we cover and the local scheduling notes."
     )
+    h1_area = "Gwinnett County" if combos else "Dacula"
     body = page_hero(
         "Service",
-        f"{E(s['name'])} repair in Dacula, GA",
+        f"{E(s['name'])} repair in {h1_area}, GA",
         f"{E(t['blurb'])} Diagnosed on site, quoted in writing, and repaired with a {BUSINESS['warranty']} warranty on parts and labor.",
         chips=["Same-day when the route allows", f"${BUSINESS['fee']} diagnostic — credited to the repair", "Licensed & insured"],
         crumbs=[("Home", "index.html"), ("Services", "services/index.html"), (f"{s['name']} repair", None)],
@@ -1446,6 +1524,7 @@ def service_page(s: dict) -> None:
         faqs=faqs,
         crumbs=[("Home", "index.html"), ("Services", "services/index.html"), (f"{s['name']} repair", None)],
         active="services",
+        extra_schemas=[service_page_schema(s, path, CITIES, h1_area)],
     ), "0.8")
 
 
@@ -1463,6 +1542,7 @@ def brands_hub() -> None:
   <ul class="card-symptoms">{"".join(f"<li>{E(x)}</li>" for x in t["issues"][:3])}</ul>
   <span class="card-link">{E(b['name'])} repair &rarr;</span>
 </a>"""
+    faqs = brands_hub_faqs()
     body = page_hero(
         "Brands", "Appliance brands we repair",
         "American homeowners search repair by brand — so each brand has its own page listing the failures we see most and how parts are sourced.",
@@ -1473,6 +1553,7 @@ def brands_hub() -> None:
   <div class="hub-grid hub-grid-4">{cards}</div>
   <p class="brand-note">Also serviced: Miele and Kenmore. <a href="{url('contact.html', p)}">Ask about yours &rarr;</a></p>
 </div></section>
+{faq_block(faqs, p)}
 {cta_band(p)}"""
     # Title and description derive from BRANDS so the list cannot go stale.
     lead = [b["name"] for b in brands[:6]]
@@ -1482,7 +1563,7 @@ def brands_hub() -> None:
         f"Appliance Brands We Repair | {len(brands)} Brands | EZ FIX",
         f"Brand appliance repair in Dacula, GA: {', '.join(lead)} and {rest} more. "
         f"${BUSINESS['fee']} diagnostic, 90-day warranty.",
-        body, crumbs=[("Home", "index.html"), ("Brands", None)], active="brands"
+        body, faqs=faqs, crumbs=[("Home", "index.html"), ("Brands", None)], active="brands"
     ), "0.8")
 
 
@@ -1688,6 +1769,7 @@ def areas_hub() -> None:
                 f"allows, the diagnostic covers the drive, and the window is confirmed on the phone.")
     hub_desc = (f"Appliance repair in {', '.join(c['name'] for c in CITIES[:5])} and "
                 f"{n_towns - 5} more towns across {oxford(county_names())}, GA.")
+    faqs = areas_hub_faqs()
     body = page_hero(
         "Service area", "Appliance repair across Gwinnett and beyond",
         hub_lede,
@@ -1704,12 +1786,13 @@ def areas_hub() -> None:
   <div class="area-table">{rows}</div>
   <p class="brand-note">Town not on the list? Call anyway — we'll tell you straight whether the drive makes sense.</p>
 </div></section>
+{faq_block(faqs, p)}
 {cta_band(p)}"""
     write("areas/index.html", page(
         "areas/index.html",
         "Service Areas | Appliance Repair in Gwinnett County, GA | EZ FIX",
         hub_desc,
-        body, crumbs=[("Home", "index.html"), ("Service areas", None)], active="areas"
+        body, faqs=faqs, crumbs=[("Home", "index.html"), ("Service areas", None)], active="areas"
     ), "0.8")
 
 
@@ -1981,18 +2064,20 @@ def combo_page(s: dict, c: dict) -> None:
 """
     write(path, page(
         path,
-        f"{s['name']} Repair in {c['name']}, GA | Same-Day Service | EZ FIX",
+        f"{s['name']} Repair in {c['name']}, GA | EZ FIX",
         f"{s['name']} repair in {c['name']}, GA. {s['blurb']} ${BUSINESS['fee']} diagnostic credited to the repair, 90-day warranty, same-day when the route allows.",
         body,
         faqs=faqs,
         crumbs=[("Home", "index.html"), ("Service areas", "areas/index.html"),
                 (f"{c['name']}, GA", f"areas/{c['slug']}-ga.html"), (f"{s['name']} repair", None)],
         active="areas",
+        extra_schemas=[service_page_schema(s, path, [c], c["name"])],
     ), "0.6")
 
 
 def contact_page() -> None:
     p = ""
+    faqs = contact_faqs()
     body = page_hero(
         "Contact",
         "Book a service call",
@@ -2031,13 +2116,14 @@ def contact_page() -> None:
     </div>
   </aside>
 </div></section>
+{faq_block(faqs, p)}
 {cta_band(p)}
 """
     write("contact.html", page(
         "contact.html",
         "Contact | Book Appliance Repair in Dacula, GA | EZ FIX",
         f"Book appliance repair in Dacula, GA. Call {BUSINESS['phone_display']} or request a callback. {BUSINESS['hours']}. ${BUSINESS['fee']} diagnostic, 90-day warranty.",
-        body, crumbs=[("Home", "index.html"), ("Contact", None)], active="contact"
+        body, faqs=faqs, crumbs=[("Home", "index.html"), ("Contact", None)], active="contact"
     ), "0.8")
 
 
@@ -2061,7 +2147,7 @@ def not_found() -> None:
 def sitemap() -> None:
     rows = []
     for path, priority in PAGES:
-        loc = SITE_URL + "/" + ("" if path == "index.html" else path)
+        loc = SITE_URL + "/" + public_path(path)
         rows.append(f"  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod><priority>{priority}</priority></url>")
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
