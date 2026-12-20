@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static site generator for the EZ FIX Appliance Repair website mockup.
+"""Static site generator for the EZFIX Appliance Repair website mockup.
 
 Run:  python3 build.py
 Output: index.html, services/, brands/, areas/, combo pages at the repo root,
@@ -54,7 +54,7 @@ except Exception:  # noqa: BLE001 - optional at build time
     SERVICE_CONTENT = {}
 
 BUSINESS = {
-    "name": "EZ FIX Appliance Repair",
+    "name": "EZFIX Appliance Repair",
     "legal": "EZ FIX LLC",
     "phone_display": "(404) 918-7021",
     "phone_href": "+14049187021",
@@ -626,7 +626,7 @@ def head(path: str, title: str, desc: str, schemas: list, noindex: bool = False)
 {robots}<meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="EZ FIX Appliance Repair">
+<meta property="og:site_name" content="EZFIX Appliance Repair">
 <meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{canonical}">
@@ -657,7 +657,7 @@ def header(p: str, active: str = "") -> str:
 </div>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="logo" href="{url('index.html', p)}" aria-label="EZ FIX Appliance Repair — home">
+    <a class="logo" href="{url('index.html', p)}" aria-label="EZFIX Appliance Repair — home">
       <img class="logo-img" src="{asset('logo.svg', p)}" width="60" height="60" alt="">
     </a>
     <nav class="site-nav" id="site-nav" aria-label="Primary">
@@ -692,7 +692,7 @@ def footer(p: str) -> str:
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo logo-light" href="{url('index.html', p)}" aria-label="EZ FIX Appliance Repair — home">
+        <a class="logo logo-light" href="{url('index.html', p)}" aria-label="EZFIX Appliance Repair — home">
           <img class="logo-img" src="{asset('logo-light.svg', p)}" width="96" height="96" alt="">
         </a>
         <p>Appliance repair for Dacula, Lawrenceville, Buford and the rest of Gwinnett County. Refrigerators, laundry, cooking, dishwashers, microwaves and disposals.</p>
@@ -1009,7 +1009,7 @@ def warranty_band() -> str:
     </div>
     <ul class="band-list">
       <li><strong>{BUSINESS["warranty"]} warranty</strong><span>Parts and labor on the repair we performed, from the invoice date. The terms are printed on the invoice.</span></li>
-      <li><strong>Licensed &amp; insured</strong><span>Work performed by the owner-operated EZ FIX crew, with liability coverage on every visit.</span></li>
+      <li><strong>Licensed &amp; insured</strong><span>Work performed by the owner-operated EZFIX crew, with liability coverage on every visit.</span></li>
       <li><strong>You keep the failed part</strong><span>Ask for it. Seeing the burned board or cracked pump is worth more than a paragraph of reassurance.</span></li>
     </ul>
   </div>
@@ -1186,7 +1186,7 @@ COMBO_FAQ_TEMPLATE = [
 
 def services_hub_faqs() -> list:
     return [
-        ("Which appliances does EZ FIX repair?",
+        ("Which appliances does EZFIX repair?",
          "All 12 categories listed on this page: refrigerators, freezers, washers, dryers, ovens, stoves, ranges, cooktops, dishwashers, microwaves, ice makers and garbage disposals — gas and electric, standard and built-in."),
         ("Do you repair both gas and electric appliances?",
          f"Yes — gas and electric ranges, ovens, dryers and cooktops are all on the route, and the diagnostic is ${BUSINESS['fee']} whichever fuel type you have. Tell us the fuel type when you call so we send the right parts."),
@@ -1240,7 +1240,7 @@ def gwinnett_cities() -> list:
 # instead of failing the build. Replaced wholesale once the module provides
 # GWINNETT.
 GWINNETT_FALLBACK = {
-    "lede": (f"EZ FIX repairs refrigerators, washers, dryers, ovens, stoves and dishwashers across Gwinnett "
+    "lede": (f"EZFIX repairs refrigerators, washers, dryers, ovens, stoves and dishwashers across Gwinnett "
              f"County, from the Dacula shop out to Lawrenceville, Buford, Suwanee, Duluth and Norcross. "
              f"One technician, a written estimate, and a ${BUSINESS['fee']} diagnostic that comes off the repair."),
     "sections": [
@@ -1399,7 +1399,7 @@ def home_page() -> None:
             f"ovens, dishwashers, microwaves and more. ${BUSINESS['fee']} diagnostic, 90-day warranty.")
     write("index.html", page(
         "index.html",
-        "Appliance Repair in Dacula, GA | Same-Day Service | EZ FIX",
+        "Appliance Repair in Dacula, GA | Same-Day Service | EZFIX",
         desc, body, faqs=faqs, crumbs=[("Home", None)], active="home"
     ), "1.0")
 
@@ -1443,7 +1443,7 @@ def services_hub() -> None:
 {cta_band(p)}"""
     write("services/index.html", page(
         "services/index.html",
-        f"Appliance Repair Services | {len(services)} Appliance Types | EZ FIX",
+        f"Appliance Repair Services | {len(services)} Appliance Types | EZFIX",
         f"Appliance repair services in Dacula, GA: refrigerator, washer, dryer, oven and stove, dishwasher, microwave, freezer and more. ${BUSINESS['fee']} diagnostic, 90-day warranty.",
         body, faqs=faqs, crumbs=[("Home", "index.html"), ("Services", None)], active="services"
     ), "0.8")
@@ -1518,7 +1518,7 @@ def service_page(s: dict) -> None:
 """
     write(path, page(
         path,
-        f"{s['name']} Repair in Dacula, GA | EZ FIX Appliance Repair",
+        f"{s['name']} Repair in Dacula, GA | EZFIX Appliance Repair",
         f"{s['name']} repair in Dacula, GA and across Gwinnett County. {t['blurb']} ${BUSINESS['fee']} diagnostic, 90-day warranty. Same-day when the route allows.",
         body,
         faqs=faqs,
@@ -1560,7 +1560,7 @@ def brands_hub() -> None:
     rest = len(brands) - len(lead)
     write("brands/index.html", page(
         "brands/index.html",
-        f"Appliance Brands We Repair | {len(brands)} Brands | EZ FIX",
+        f"Appliance Brands We Repair | {len(brands)} Brands | EZFIX",
         f"Brand appliance repair in Dacula, GA: {', '.join(lead)} and {rest} more. "
         f"${BUSINESS['fee']} diagnostic, 90-day warranty.",
         body, faqs=faqs, crumbs=[("Home", "index.html"), ("Brands", None)], active="brands"
@@ -1655,7 +1655,7 @@ def brand_page(b: dict) -> None:
 """
     write(path, page(
         path,
-        f"{b['name']} Appliance Repair in Dacula, GA | EZ FIX",
+        f"{b['name']} Appliance Repair in Dacula, GA | EZFIX",
         # Built from the machine list, not the tagline: a long tagline gets cut
         # by desc_fit mid-clause and pushes the price and warranty off the end.
         f"{b['name']} appliance repair in Dacula, GA and Gwinnett County — "
@@ -1736,11 +1736,11 @@ def county_page() -> None:
 </div></section>
 
 {faq_block(faqs, p, heading="Gwinnett County: the short answers")}
-{cta_band(p, "Appliance down in Gwinnett County? Call EZ FIX.")}
+{cta_band(p, "Appliance down in Gwinnett County? Call EZFIX.")}
 """
     write(path, page(
         path,
-        "Appliance Repair in Gwinnett County, GA | EZ FIX",
+        "Appliance Repair in Gwinnett County, GA | EZFIX",
         ("Appliance repair across Gwinnett County, GA — refrigerators, washers, dryers, ovens, stoves, "
          f"dishwashers, microwaves and freezers in {len(gw)} towns including Lawrenceville, Buford, Suwanee, Duluth and Norcross. "
          f"${BUSINESS['fee']} diagnostic, 90-day warranty."),
@@ -1790,7 +1790,7 @@ def areas_hub() -> None:
 {cta_band(p)}"""
     write("areas/index.html", page(
         "areas/index.html",
-        "Service Areas | Appliance Repair in Gwinnett County, GA | EZ FIX",
+        "Service Areas | Appliance Repair in Gwinnett County, GA | EZFIX",
         hub_desc,
         body, faqs=faqs, crumbs=[("Home", "index.html"), ("Service areas", None)], active="areas"
     ), "0.8")
@@ -1943,11 +1943,11 @@ def city_page(c: dict) -> None:
 </div></section>
 
 {faq_block(faqs, p)}
-{cta_band(p, f"Appliance down in {E(c['name'])}? Call EZ FIX.")}
+{cta_band(p, f"Appliance down in {E(c['name'])}? Call EZFIX.")}
 """
     write(path, page(
         path,
-        f"Appliance Repair in {c['name']}, GA | EZ FIX",
+        f"Appliance Repair in {c['name']}, GA | EZFIX",
         f"Appliance repair in {c['name']}, GA ({c['zips']}). Refrigerators, washers, dryers, ovens, dishwashers, microwaves and more. ${BUSINESS['fee']} diagnostic, 90-day warranty. Same-day when the route allows.",
         body,
         faqs=faqs,
@@ -2060,11 +2060,11 @@ def combo_page(s: dict, c: dict) -> None:
 </div></section>
 
 {faq_block(faqs, p, heading=f"{s['name']} repair in {c['name']}: the short answers")}
-{cta_band(p, f"{s['name']} repair in {c['name']} — call EZ FIX.")}
+{cta_band(p, f"{s['name']} repair in {c['name']} — call EZFIX.")}
 """
     write(path, page(
         path,
-        f"{s['name']} Repair in {c['name']}, GA | EZ FIX",
+        f"{s['name']} Repair in {c['name']}, GA | EZFIX",
         f"{s['name']} repair in {c['name']}, GA. {s['blurb']} ${BUSINESS['fee']} diagnostic credited to the repair, 90-day warranty, same-day when the route allows.",
         body,
         faqs=faqs,
@@ -2121,7 +2121,7 @@ def contact_page() -> None:
 """
     write("contact.html", page(
         "contact.html",
-        "Contact | Book Appliance Repair in Dacula, GA | EZ FIX",
+        "Contact | Book Appliance Repair in Dacula, GA | EZFIX",
         f"Book appliance repair in Dacula, GA. Call {BUSINESS['phone_display']} or request a callback. {BUSINESS['hours']}. ${BUSINESS['fee']} diagnostic, 90-day warranty.",
         body, faqs=faqs, crumbs=[("Home", "index.html"), ("Contact", None)], active="contact"
     ), "0.8")
@@ -2138,9 +2138,9 @@ def not_found() -> None:
   <p><a class="btn btn-primary" href="{url('index.html', p)}">Back to home</a>
   <a class="btn btn-ghost" href="{url('services/index.html', p)}">All services</a></p>
 </div></section>"""
-    (ROOT / "404.html").write_text(page("404.html", "Page not found | EZ FIX Appliance Repair",
+    (ROOT / "404.html").write_text(page("404.html", "Page not found | EZFIX Appliance Repair",
                                         "The link is broken or the page moved. Start from the services "
-                                        "list or call EZ FIX appliance repair in Dacula, GA.",
+                                        "list or call EZFIX appliance repair in Dacula, GA.",
                                         body, noindex=True), encoding="utf-8")
 
 
